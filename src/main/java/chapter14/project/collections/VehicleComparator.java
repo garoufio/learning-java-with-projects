@@ -1,6 +1,7 @@
 package chapter14.project.collections;
 
 import chapter14.project.entity.vehicle.Vehicle;
+import chapter14.project.entity.vehicle.VehicleType;
 
 import java.util.Comparator;
 
@@ -10,23 +11,29 @@ import java.util.Comparator;
  */
 public class VehicleComparator implements Comparator<Vehicle> {
   
-  public static final Comparator<Vehicle> BY_MAKE = (v1, v2) -> v1.getMake().compareTo(v2.getMake());
-  public static final Comparator<Vehicle> BY_MODEL = (v1, v2) -> v1.getModel().compareTo(v2.getModel());
-  public static final Comparator<Vehicle> BY_PRODUCTION_YEAR =
-      (v1, v2) -> Integer.compare(v1.getProductionYear(), v2.getProductionYear());
-  public static final Comparator<Vehicle> BY_COLOR = (v1, v2) -> v1.getColor().compareTo(v2.getColor());
-  public static final Comparator<Vehicle> BY_NUMBER_OF_WHEELS =
-      (v1, v2) -> Integer.compare(v1.getNumberOfWheels(), v2.getNumberOfWheels());
+  private static final Comparator<VehicleType> VEHICLE_TYPE_BY_NAME =
+      Comparator.comparing(VehicleType::getDescription, String::compareToIgnoreCase);
+  public static final Comparator<Vehicle> BY_MAKE = Comparator.comparing(Vehicle::getMake, String::compareToIgnoreCase);
+  public static final Comparator<Vehicle> BY_MODEL =
+      Comparator.comparing(Vehicle::getModel, String::compareToIgnoreCase);
+  public static final Comparator<Vehicle> BY_PRODUCTION_YEAR = Comparator.comparingInt(Vehicle::getProductionYear);
+  public static final Comparator<Vehicle> BY_COLOR =
+      Comparator.comparing(Vehicle::getColor, String::compareToIgnoreCase);
+  public static final Comparator<Vehicle> BY_NUMBER_OF_WHEELS = Comparator.comparingInt(Vehicle::getNumberOfWheels);
   public static final Comparator<Vehicle> BY_NUMBER_OF_PASSENGERS =
-      (v1, v2) -> Integer.compare(v1.getNumberOfPassengers(), v2.getNumberOfPassengers());
-  public static final Comparator<Vehicle> BY_MAX_SPEED =
-      (v1, v2) -> Double.compare(v1.getMaxSpeed(), v2.getMaxSpeed());
-  public static final Comparator<Vehicle> BY_CAN_FLY =
-      (v1, v2) -> Boolean.compare(v1.getCanFly(), v2.getCanFly());
+      Comparator.comparingInt(Vehicle::getNumberOfPassengers);
+  public static final Comparator<Vehicle> BY_MAX_SPEED = Comparator.comparingDouble(Vehicle::getMaxSpeed);
+  public static final Comparator<Vehicle> BY_CAN_FLY = Comparator.comparing(Vehicle::getCanFly);
   public static final Comparator<Vehicle> BY_VEHICLE_TYPE =
-      (v1, v2) -> v1.getVehicleType().compareTo(v2.getVehicleType());
-  public static final Comparator<Vehicle> DEFAULT =
-      (v1, v2) -> (new VehicleComparator()).compare(v1, v2);
+      Comparator.comparing(Vehicle::getVehicleType, VEHICLE_TYPE_BY_NAME);
+  public static final Comparator<Vehicle> DEFAULT = Comparator.nullsFirst(
+      Comparator.comparing(Vehicle::getMake, String::compareToIgnoreCase)
+          .thenComparing(Vehicle::getModel, String::compareToIgnoreCase)
+          .thenComparingInt(Vehicle::getProductionYear)
+          .thenComparing(Vehicle::getColor, String::compareToIgnoreCase)
+          .thenComparing(Vehicle::getVehicleType, VEHICLE_TYPE_BY_NAME)
+  );
+  
   
   //-------------------------------------------------------------------------------------------------------------------
   

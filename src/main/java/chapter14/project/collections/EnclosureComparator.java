@@ -1,6 +1,8 @@
 package chapter14.project.collections;
 
 import chapter14.project.entity.enclosure.Enclosure;
+import chapter14.project.entity.enclosure.EnclosureType;
+import chapter14.project.entity.enclosure.SafetyLevel;
 
 import java.util.Comparator;
 
@@ -10,11 +12,13 @@ import java.util.Comparator;
  */
 public class EnclosureComparator implements Comparator<Enclosure> {
   
-  public static final Comparator<Enclosure> BY_TYPE = Comparator.comparing(Enclosure::getEnclosureType);
+  private static final Comparator<EnclosureType> ENCLOSURE_TYPE_BY_NAME =
+      Comparator.comparing(EnclosureType::name, String::compareToIgnoreCase);
+  public static final Comparator<Enclosure> BY_TYPE = Comparator.comparing(Enclosure::getEnclosureType, ENCLOSURE_TYPE_BY_NAME);
   public static final Comparator<Enclosure> BY_SAFETY_LEVEL = Comparator.comparing(Enclosure::getSafetyLevel);
   public static final Comparator<Enclosure> BY_SECURITY_LEVEL = Comparator.comparingInt(Enclosure::getSecurityLevel);
   public static final Comparator<Enclosure> DEFAULT = Comparator.nullsFirst(
-      Comparator.comparing(Enclosure::getEnclosureType)
+      Comparator.comparing(Enclosure::getEnclosureType, ENCLOSURE_TYPE_BY_NAME)
           .thenComparing(Enclosure::getSafetyLevel)
   );
   

@@ -2,13 +2,8 @@ package chapter14.project.collections;
 
 import chapter14.project.entity.event.EventType;
 import chapter14.project.entity.event.SpecialEvent;
-import chapter14.project.entity.ticket.Ticket;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
 import java.util.Comparator;
-import java.util.Set;
-import java.util.UUID;
 
 /**
  * Comparator for SpecialEvent objects based on date, time, name, and event type. EventComparator implements the
@@ -16,26 +11,28 @@ import java.util.UUID;
  */
 public class EventComparator implements Comparator<SpecialEvent> {
   
-  public static final Comparator<SpecialEvent> BY_ID =
-      (e1, e2) -> e1.getUuid().compareTo(e2.getUuid());
+  private static final Comparator<EventType> EVENT_TYPE_BY_NAME =
+      Comparator.comparing(EventType::name, String::compareToIgnoreCase);
+  public static final Comparator<SpecialEvent> BY_ID = Comparator.comparing(SpecialEvent::getUuid);
   public static final Comparator<SpecialEvent> BY_NAME =
-      (e1, e2) -> e1.getName().compareTo(e2.getName());
+      Comparator.comparing(SpecialEvent::getName, String::compareToIgnoreCase);
   public static final Comparator<SpecialEvent> BY_DESCRIPTION =
-      (e1, e2) -> e1.getDescription().compareTo(e2.getDescription());
-  public static final Comparator<SpecialEvent> BY_CONTACT_NUMBER =
-      (e1, e2) -> e1.getContactNumber().compareTo(e2.getContactNumber());
+      Comparator.comparing(SpecialEvent::getDescription, String::compareToIgnoreCase);
+  public static final Comparator<SpecialEvent> BY_CONTACT_NUMBER = Comparator.comparing(SpecialEvent::getContactNumber);
   public static final Comparator<SpecialEvent> BY_CONTACT_NAME =
-      (e1, e2) -> e1.getContactName().compareTo(e2.getContactName());
+      Comparator.comparing(SpecialEvent::getContactName, String::compareToIgnoreCase);
   public static final Comparator<SpecialEvent> BY_CONTACT_EMAIL =
-      (e1, e2) -> e1.getContactEmail().compareTo(e2.getContactEmail());
-  public static final Comparator<SpecialEvent> BY_DATE =
-      (e1, e2) -> e1.getDate().compareTo(e2.getDate());
-  public static final Comparator<SpecialEvent> BY_TIME =
-      (e1, e2) -> e1.getTime().compareTo(e2.getTime());
+      Comparator.comparing(SpecialEvent::getContactEmail, String::compareToIgnoreCase);
+  public static final Comparator<SpecialEvent> BY_DATE = Comparator.comparing(SpecialEvent::getDate);
+  public static final Comparator<SpecialEvent> BY_TIME = Comparator.comparing(SpecialEvent::getTime);
   public static final Comparator<SpecialEvent> BY_EVENT_TYPE =
-      (e1, e2) -> e1.getEventType().compareTo(e2.getEventType());
-  public static final Comparator<SpecialEvent> DEFAULT =
-      (e1, e2) -> (new EventComparator()).compare(e1, e2);
+      Comparator.comparing(SpecialEvent::getEventType, EVENT_TYPE_BY_NAME);
+  public static final Comparator<SpecialEvent> DEFAULT = Comparator.nullsFirst(
+    Comparator.comparing(SpecialEvent::getDate)
+        .thenComparing(SpecialEvent::getTime)
+        .thenComparing(SpecialEvent::getName, String::compareToIgnoreCase)
+        .thenComparing(SpecialEvent::getEventType, EVENT_TYPE_BY_NAME)
+  );
   
   //-------------------------------------------------------------------------------------------------------------------
   
@@ -48,31 +45,8 @@ public class EventComparator implements Comparator<SpecialEvent> {
    */
   @Override
     public int compare(SpecialEvent e1, SpecialEvent e2) {
-      if (e1 == null && e2 == null) return 0;
-      if (e1 == null) return -1;
-      if (e2 == null) return 1;
-    
-      // compare by date
-      int cmp = e1.getDate().compareTo(e2.getDate());
-      if (cmp != 0) {
-        return cmp;
-      }
-      
-      // compare by time
-      cmp = e1.getTime().compareTo(e2.getTime());
-      if (cmp != 0) {
-        return cmp;
-      }
-    
-    // compare by name
-    cmp = e1.getName().compareTo(e2.getName());
-    if (cmp != 0) {
-      return cmp;
+      return DEFAULT.compare(e1, e2);
     }
-    
-    // compare by event type
-    return e1.getEventType().compareTo(e2.getEventType());
-  }
   
   //-------------------------------------------------------------------------------------------------------------------
   
