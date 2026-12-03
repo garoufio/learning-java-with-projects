@@ -15,11 +15,12 @@ import java.util.InputMismatchException;
 import java.util.Set;
 import java.util.HashSet;
 import java.util.Scanner;
+import java.util.function.Consumer;
 
 /**
- * Main application class for managing Mesozoic Eden Park. It handles the initialization of services, 
+ * Main application class for managing Mesozoic Eden Park. It handles the initialization of services,
  * controllers, and the main application loop.  It provides the main menu and handles user interactions.
- * It also manages the park's activities, special events, and visitor interactions, coordinates between 
+ * It also manages the park's activities, special events, and visitor interactions, coordinates between
  * different controllers and services to ensure smooth park operations.
  */
 public class App {
@@ -45,7 +46,7 @@ public class App {
   //-------------------------------------------------------------------------------------------------------------------
   
   /**
-   * Constructs the main application, initializing services, controllers, and the park. It sets up the necessary 
+   * Constructs the main application, initializing services, controllers, and the park. It sets up the necessary
    * components for managing Mesozoic Eden Park.
    */
   public App() {
@@ -69,12 +70,10 @@ public class App {
     vehicleController = new VehicleController(sc, vehicleService);
     
     // populate Dinosaur Care System
-    for (Dinosaur d : dinosaurService.getAllDinosaurs()) {
-      dinosaurCareSystemService.addDinosaurs(d);
-    }
-    for (Enclosure e : enclosureService.getAllEnclosures()) {
-      dinosaurCareSystemService.addEnclosures(e);
-    }
+    Consumer<Dinosaur> addDinosaur = d -> dinosaurCareSystemService.addDinosaurs(d);
+    dinosaurService.getAllDinosaurs().forEach(addDinosaur);
+    Consumer<Enclosure> addEnclosure = e -> dinosaurCareSystemService.addEnclosures(e);
+    enclosureService.getAllEnclosures().forEach(addEnclosure);
     
     park = new Park();
   }
@@ -93,7 +92,7 @@ public class App {
   //-------------------------------------------------------------------------------------------------------------------
   
   /**
-   * Starts the main loop of the application, displaying the menu and handling user input. This loop continues until 
+   * Starts the main loop of the application, displaying the menu and handling user input. This loop continues until
    * the user chooses to exit the application.
    */
   public void start() {
@@ -109,9 +108,9 @@ public class App {
         sc.nextLine(); // consume the invalid input
       } catch (AppException e) {
         System.out.printf("""
-            Error while managing Mesozoic Eden Park: %s
-            App is terminating...
-          """, e.getMessage()
+              Error while managing Mesozoic Eden Park: %s
+              App is terminating...
+            """, e.getMessage()
         );
       }
     }
@@ -120,21 +119,21 @@ public class App {
   //-------------------------------------------------------------------------------------------------------------------
   
   /**
-   * Displays the main menu of the application, showing the available options to the user. The user can then make a 
+   * Displays the main menu of the application, showing the available options to the user. The user can then make a
    * selection by entering the corresponding number.
    */
   public void displayMenu() {
     System.out.print("""
-    Welcome to Mesozoic Eden Park Manager
-    1. Manage Dinosaurs
-    2. Manage Park Employees
-    3. Manage Tickets
-    4. Manage Enclosures
-    5. Manage Vehicles
-    6. Handle Special Events
-    7. Dinosaur Care System
-    8. Exit
-    Enter your choice:\t"""
+      Welcome to Mesozoic Eden Park Manager
+      1. Manage Dinosaurs
+      2. Manage Park Employees
+      3. Manage Tickets
+      4. Manage Enclosures
+      5. Manage Vehicles
+      6. Handle Special Events
+      7. Dinosaur Care System
+      8. Exit
+      Enter your choice:\t"""
     );
   }
   
@@ -311,14 +310,14 @@ public class App {
    * @return a set of sample employees.
    */
   private Set<Employee> createEmployees() {
-    Set<Employee>  employees = new HashSet<>();
+    Set<Employee> employees = new HashSet<>();
     
     employees.add(
         new Employee(
-          "Mike",
-          JobTitle.ZOOLOGIST,
-          7,
-          LocalDate.of(1986, 1, 10)
+            "Mike",
+            JobTitle.ZOOLOGIST,
+            7,
+            LocalDate.of(1986, 1, 10)
         )
     );
     employees.add(
@@ -747,12 +746,15 @@ public class App {
   //-------------------------------------------------------------------------------------------------------------------
   
   /**
-   * Checks and prints the current status of the park. It prints whether the park is open or closed and the 
+   * Checks and prints the current status of the park. It prints whether the park is open or closed and the
    * corresponding opening or closing hours.
    */
   public void checkParkStatus() {
-    if (park.getParkStatus()) System.out.println("The Park is open until " + Park.CLOSING_HOUR.format(Util.TIME_FORMAT));
-    else System.out.println("The Park will welcome its guests tomorrow from " + Park.OPENING_HOUR.format(Util.TIME_FORMAT));
+    if (park.getParkStatus()) {
+      System.out.println("The Park is open until " + Park.CLOSING_HOUR.format(Util.TIME_FORMAT));
+    } else {
+      System.out.println("The Park will welcome its guests tomorrow from " + Park.OPENING_HOUR.format(Util.TIME_FORMAT));
+    }
     System.out.println();
   }
   

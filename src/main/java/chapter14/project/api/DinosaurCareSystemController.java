@@ -2,6 +2,8 @@ package chapter14.project.api;
 
 import chapter14.project.entity.activity.Activity;
 import chapter14.project.entity.dinosaur.Dinosaur;
+import chapter14.project.entity.park.DinosaurCareSystem;
+import chapter14.project.entity.park.ParkNotification;
 import chapter14.project.exception.AppException;
 import chapter14.project.exception.InputException;
 import chapter14.project.service.DinosaurCareSystemService;
@@ -45,15 +47,15 @@ public class DinosaurCareSystemController {
         System.out.print("""
             
             Dinosaurs Care System service:
-            1. Check Dinosaurs Health
-            2. Check Enclosures Security Score
+            1. Dinosaurs Health
+            2. Enclosures Security Score
             3. Activities Schedule
             4. Return to Main Menu
             Enter your choice:\t""");
         int choice = sc.nextInt();
         sc.nextLine(); // Consume the newline character after nextInt()
         switch (choice) {
-          case 1 -> dinosaurCareSystemService.checkDinosaursHealth();
+          case 1 -> manageDinosaursHealth();
           case 2 -> dinosaurCareSystemService.checkEnclosuresSecurity();
           case 3 -> manageActivitiesSchedule();
           case 4 -> {
@@ -64,6 +66,140 @@ public class DinosaurCareSystemController {
         }
       } catch (InputMismatchException e) {
         System.out.println("Invalid input. Please enter a number between 1 and 4.");
+        sc.nextLine(); // Consume the invalid input
+      } catch (AppException e) {
+        System.out.printf("""
+          Error while managing Dinosaur Care System: %s
+          Please try again or return to Main Menu...
+        """, e.getMessage()
+        );
+      }
+    }
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Manages the health of dinosaurs by providing a menu for checking health, getting ill dinosaurs, and boosting
+   * health.
+   */
+  private void manageDinosaursHealth() {
+    for (;;) {
+      try {
+        System.out.print("""
+            
+            Dinosaurs Care System service - Health Check:
+            1. Check Dinosaurs Health
+            2. Get Ill Dinosaurs
+            3. Boost Dinosaurs Health
+            4. Return to Main Menu
+            Enter your choice:\t""");
+        int choice = sc.nextInt();
+        sc.nextLine(); // Consume the newline character after nextInt()
+        switch (choice) {
+          case 1 -> dinosaurCareSystemService.checkDinosaursHealth();
+          case 2 -> {
+            Set<Dinosaur> illDinosaurs = dinosaurCareSystemService.getIllDinosaurs();
+            if (illDinosaurs.isEmpty()) {
+              System.out.println("All dinosaurs are healthy in the Dinosaur Care System.");
+            } else {
+              illDinosaurs.forEach(d -> DinosaurCareSystem.sendNotification(
+                  ParkNotification.WARNING,
+                  d.getName() + " is ill with health score = " + d.getHealthScore() + ". ",
+                  true
+              ));
+            }
+          }
+          case 3 -> healthBoosting();
+          case 4 -> {
+            System.out.println();
+            return;
+          }
+          default -> System.out.println("Invalid choice. Please try again.");
+        }
+      } catch (InputMismatchException e) {
+        System.out.println("Invalid input. Please enter a number between 1 and 4.");
+        sc.nextLine(); // Consume the invalid input
+      } catch (AppException e) {
+        System.out.printf("""
+          Error while managing Dinosaur Care System: %s
+          Please try again or return to Main Menu...
+        """, e.getMessage()
+        );
+      }
+    }
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Manages the health boosting of dinosaurs by providing a menu for boosting all dinosaurs' health or specific
+   * dinosaurs' health.
+   */
+  private void healthBoosting() {
+    for (;;) {
+      try {
+        System.out.print("""
+            
+            Dinosaurs Care System service - Health Boosting:
+            1. Boost All Dinosaurs Health
+            2. Boost Specific Dinosaur Health
+            3. Return to Main Menu
+            Enter your choice:\t""");
+        int choice = sc.nextInt();
+        sc.nextLine(); // Consume the newline character after nextInt()
+        switch (choice) {
+          case 1 -> boostDinosaursHealth(dinosaurCareSystemService.getDinosaurs());
+          case 2 -> {
+            Set<Dinosaur> selectedDinosaurs = selectDinosaur();
+            if (selectedDinosaurs.isEmpty()) {
+              System.out.println("No dinosaurs were selected for health boosting.");
+              return;
+            }
+            boostDinosaursHealth(selectedDinosaurs);
+          }
+          case 3 -> {
+            System.out.println();
+            return;
+          }
+          default -> System.out.println("Invalid choice. Please try again.");
+        }
+      } catch (InputMismatchException e) {
+        System.out.println("Invalid input. Please enter a number between 1 and 3.");
+        sc.nextLine(); // Consume the invalid input
+      } catch (InputException e) {
+        System.out.printf("""
+              Error while boosting dinosaurs' health: %s
+              Please try again or return to Main Menu...
+            """, e.getMessage()
+        );
+      } catch (AppException e) {
+        System.out.printf("""
+          Error while managing Dinosaur Care System: %s
+          Please try again or return to Main Menu...
+        """, e.getMessage()
+        );
+      }
+    }
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Boosts the health of the specified dinosaurs by prompting the user for a health boosting amount and applying it.
+   * @param dinosaurs the set of dinosaurs whose health will be boosted.
+   */
+  private void boostDinosaursHealth(Set<Dinosaur> dinosaurs) {
+    for (;;) {
+      try {
+        int boostAmount = Util.readDinosaurIntField(sc, "health boosting amount");
+        if (boostAmount < 0) {
+          System.out.println("Health boosting amount must be a positive integer. Please try again.");
+          continue;
+        }
+        dinosaurCareSystemService.boostDinosaursHealth(dinosaurs, boostAmount);
+      } catch (InputException e) {
+        System.out.println("Invalid input. Please enter a valid number for health boosting.");
         sc.nextLine(); // Consume the invalid input
       } catch (AppException e) {
         System.out.printf("""
@@ -129,9 +265,7 @@ public class DinosaurCareSystemController {
       return;
     }
     System.out.println("Activities Schedule:");
-    for (Activity a : activities) {
-      System.out.println(a);
-    }
+    activities.forEach(System.out::println);
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -172,17 +306,17 @@ public class DinosaurCareSystemController {
 -   */
   private void removeActivity() throws InputException {
     String name = Util.readActivityField(sc, "name");
-    Set<Activity> allActivities = dinosaurCareSystemService.getActivities();
     
-    for  (Activity a : allActivities) {
-      if (a != null && a.getName().equals(name)) {
-        if (dinosaurCareSystemService.removeActivity(a)) {
-          System.out.printf("Activity '%s' was removed from the Dinosaur Care System\n", a);
-        } else {
-          System.out.printf("Activity '%s' was not removed from the Dinosaur Care System.\n", a);
-        }
-      }
-    }
+    dinosaurCareSystemService.getActivities()
+        .forEach(a -> {
+          if (a != null && a.getName().equals(name)) {
+            if (dinosaurCareSystemService.removeActivity(a)) {
+              System.out.printf("Activity '%s' was removed from the Dinosaur Care System\n", a.getName());
+            } else {
+              System.out.printf("Activity '%s' was not removed from the Dinosaur Care System.\n", a);
+            }
+          }
+        });
   }
   
   //-------------------------------------------------------------------------------------------------------------------

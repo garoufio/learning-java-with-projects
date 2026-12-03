@@ -65,7 +65,8 @@ public class VehicleController {
           break;
         }
       } catch (InputMismatchException e) {
-      
+        System.out.println("Invalid input. Please enter a number between 1 and 6.");
+        sc.nextLine(); // Consume the invalid input
       } catch (InputException e) {
         System.out.printf("""
           Error : %s
@@ -94,10 +95,7 @@ public class VehicleController {
       System.out.println("No vehicles were added");
       return;
     }
-    
-    for (Vehicle v : vehicles) {
-      if (v != null) System.out.println(v);
-    }
+    vehicles.stream().filter(v -> v != null).forEach(System.out::println);
   }
   
   //-------------------------------------------------------------------------------------------------------------------

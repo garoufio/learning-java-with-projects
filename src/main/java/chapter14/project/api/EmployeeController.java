@@ -106,10 +106,7 @@ public class EmployeeController {
       System.out.println("No employees were added");
       return;
     }
-    
-    for (Employee e : employees) {
-      if (e != null) System.out.println(e);
-    }
+    employees.stream().filter(e -> e != null).forEach(System.out::println);
   }
  
   //-------------------------------------------------------------------------------------------------------------------
@@ -172,15 +169,15 @@ public class EmployeeController {
       System.out.printf("No enclosures found for employee job title '%s'. Employee cannot be added\n", jobTitle);
       return;
     }
-    for (Enclosure e : enclosures) {
-      if (e.getEnclosureType().getEmployeeJobTitles().contains(jobTitle)) {
-        if (e.addEmployee(employee)) {
-          System.out.printf("Employee '%s' added to enclosure '%s'\n", employee, e.getEnclosureType());
-        } else {
-          System.out.printf("Employee '%s' could not be added to enclosure '%s'\n", employee, e.getEnclosureType());
-        }
-      }
-    }
+    enclosures.stream()
+        .filter(e -> e.getEnclosureType().getEmployeeJobTitles().contains(jobTitle))
+        .forEach(e -> {
+          if (e.addEmployee(employee)) {
+            System.out.printf("Employee '%s' added to enclosure '%s'\n", employee, e.getEnclosureType());
+          } else {
+            System.out.printf("Employee '%s' could not be added to enclosure '%s'\n", employee, e.getEnclosureType());
+          }
+        });
     employeeService.addEmployees(employee);
   }
   
@@ -352,16 +349,14 @@ public class EmployeeController {
   /**
    * Removes the specified employee from the given list of enclosures. If the list is empty or the removal fails, 
    * appropriate messages are displayed.
-   * @param enclosure the set of enclosures from which the employee is to be removed.
+   * @param enclosures the set of enclosures from which the employee is to be removed.
    * @param employee the employee to be removed from the list of enclosures.
    */
-  public void removeEmployeeFromEnclosure(Set<Enclosure> enclosure, Employee employee) {
-    if (enclosure == null || enclosure.isEmpty()) {
+  public void removeEmployeeFromEnclosure(Set<Enclosure> enclosures, Employee employee) {
+    if (enclosures == null || enclosures.isEmpty()) {
       System.out.printf("The enclosure for employee '%s' does not exist in the park\n", employee.getName());
     } else {
-      for (Enclosure e : enclosure) {
-        removeEmployeeFromEnclosure(e, employee);
-      }
+      enclosures.forEach(e -> removeEmployeeFromEnclosure(e, employee));
     }
   }
   

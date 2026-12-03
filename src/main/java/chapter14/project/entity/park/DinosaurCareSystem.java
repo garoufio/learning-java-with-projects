@@ -8,6 +8,7 @@ import chapter14.project.exception.EnclosureBreachException;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * Manages the health and security of dinosaurs and enclosures within a park. Provides methods to check dinosaur health, 
@@ -53,7 +54,7 @@ public class DinosaurCareSystem {
       if (dinosaur.getHealthScore() < DINOSAUR_HEALTH_THRESHOLD) {
         throw new DinosaurIllException(
             String.format(
-                "Dinosaur '%s' of species '%s' is ill with health score: %d",
+                "Dinosaur '%s' of species '%s' is ill with health score = %d.",
                 dinosaur.getName(),
                 dinosaur.getSpecies().name(),
                 dinosaur.getHealthScore())
@@ -75,7 +76,7 @@ public class DinosaurCareSystem {
       if (enclosure == null) continue;
       if (enclosure.getSecurityLevel() < ENCLOSURE_SECURITY_THRESHOLD) {
         throw new EnclosureBreachException(
-            String.format("Enclosure of type '%s' has reached security level: %d",
+            String.format("Enclosure of type '%s' has reached security level = %d.",
                 enclosure.getEnclosureType(),
                 enclosure.getSecurityLevel()
             )
@@ -120,6 +121,23 @@ public class DinosaurCareSystem {
     if (dinosaurs == null || dinosaurs.isEmpty()) return Set.of();
     
     return Set.copyOf(dinosaurs);
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Returns a list of all ill dinosaurs currently in the system, i.e., those with a health score below the defined
+   * threshold.
+   * @return a Set of ill dinosaurs.
+   * @see Dinosaur
+   * @see #DINOSAUR_HEALTH_THRESHOLD
+   */
+  public Set<Dinosaur> getIllDinosaurs() {
+    if (dinosaurs == null || dinosaurs.isEmpty()) return Set.of();
+    
+    return dinosaurs.stream()
+        .filter(d -> d != null && d.getHealthScore() < DINOSAUR_HEALTH_THRESHOLD)
+        .collect(Collectors.toSet());
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -184,6 +202,21 @@ public class DinosaurCareSystem {
     if (activities == null || activities.isEmpty()) return Set.of();
     
     return Set.copyOf(activities);
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Sends a notification with the specified message and notification details. The notification is printed to the
+   * console.
+   * @param notification the notification details, see {@link ParkNotification}, including level and description.
+   * @param message the message to be sent in the notification.
+   * @param printDescription a boolean indicating whether to print the notification description along with the message.
+   */
+  public static void sendNotification(ParkNotification notification, String message, boolean printDescription) {
+    System.out.println(
+        notification.getLevel() + message + (printDescription ? " " + notification.getDescription() : "")
+    );
   }
   
   //-------------------------------------------------------------------------------------------------------------------

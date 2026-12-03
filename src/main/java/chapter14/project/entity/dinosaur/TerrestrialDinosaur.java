@@ -158,6 +158,7 @@ public non-sealed class TerrestrialDinosaur extends Dinosaur implements Carnivor
         ", size=" + getSize().name() +
         ", height=" + height + "cm" +
         ", maxRunningSpeed=" + maxRunningSpeed + "Km/h" +
+        ", healthScore=" + getHealthScore() +
         "]";
   }
   

@@ -185,6 +185,7 @@ public non-sealed class FlyingDinosaur extends Dinosaur implements Carnivore, He
         ", wingSpan=" + wingSpan + "cm" +
         ", maxAltitude=" + maxAltitude + "m" +
         ", maxFlightSpeed=" + maxFlightSpeed + "Km/h" +
+        ", healthScore=" + getHealthScore() +
         "]";
   }
   

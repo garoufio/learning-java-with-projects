@@ -87,10 +87,7 @@ public class TicketController {
       System.out.println("No Tickets were added!");
       return;
     }
-    
-    for (Ticket ticket : tickets) {
-      if (ticket != null) System.out.println(ticket);
-    }
+    tickets.stream().filter(t -> t != null).forEach(System.out::println);
   }
   
   //-------------------------------------------------------------------------------------------------------------------

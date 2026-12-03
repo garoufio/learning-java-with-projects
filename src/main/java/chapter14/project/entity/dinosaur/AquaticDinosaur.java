@@ -188,6 +188,7 @@ public non-sealed class AquaticDinosaur extends Dinosaur implements Carnivore, H
         ", maxDivingDepth=" + maxDivingDepth + "m" +
         ", maxUnderwaterSpeed=" + maxUnderwaterSpeed + "Km/h" +
         ", isAmphibious=" + isAmphibious +
+        ", healthScore=" + getHealthScore() +
         "]";
   }
   

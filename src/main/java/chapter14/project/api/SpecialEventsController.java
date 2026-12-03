@@ -11,7 +11,6 @@ import chapter14.project.service.TicketService;
 import chapter14.project.exception.InputException;
 import chapter14.project.exception.AppException;
 
-import java.awt.*;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.*;
@@ -108,10 +107,7 @@ public class SpecialEventsController {
       System.out.println("No special events found.");
       return;
     }
-    
-    for (SpecialEvent se : specialEvents) {
-      if (se != null) System.out.println(se);
-    }
+    specialEvents.stream().filter(e -> e != null).forEach(System.out::println);
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -392,16 +388,16 @@ public class SpecialEventsController {
       return;
     }
     
-    for (SpecialEvent se : events) {
-      if (se == null) continue;
-      
-      System.out.printf("Removing event '%s'", se);
-      if (removeEvent(se)) {
-        System.out.printf(" - Removed successfully\n");
-      } else {
-        System.out.printf(" - Failed\n");
-      }
-    }
+    events.stream()
+        .filter(e -> e != null)
+        .forEach(e -> {
+          System.out.printf("Removing event '%s'", e);
+          if (removeEvent(e)) {
+            System.out.printf(" - Removed successfully\n");
+          } else {
+            System.out.printf(" - Failed\n");
+          }
+        });
   }
   
   //-------------------------------------------------------------------------------------------------------------------

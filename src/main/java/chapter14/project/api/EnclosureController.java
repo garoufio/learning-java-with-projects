@@ -120,10 +120,7 @@ public class EnclosureController {
       System.out.println("No Enclosures were added!");
       return;
     }
-    
-    for (Enclosure e : enclosures) {
-      if (e != null) System.out.println(e);
-    }
+    enclosures.stream().filter(e -> e != null).forEach(System.out::println);
   }
   
   //-------------------------------------------------------------------------------------------------------------------

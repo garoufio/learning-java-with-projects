@@ -94,8 +94,7 @@ public class DinosaurController {
           Please try again or return to Main Menu...
         """, e.getMessage()
         );
-      }
-      catch (AppException e) {
+      } catch (AppException e) {
         System.out.printf("""
           Error while managing Dinosaurs: %s
           Please try again or return to Main Menu...
@@ -116,10 +115,7 @@ public class DinosaurController {
       System.out.println("No dinosaurs were added");
       return;
     }
-    
-    for (Dinosaur d : dinosaurs) {
-      if (d != null) System.out.println(d);
-    }
+    dinosaurs.stream().filter(d -> d != null).forEach(System.out::println);
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -347,15 +343,15 @@ public class DinosaurController {
         if (!foundDinosaurs.isEmpty()) {
           printDinosaurs(foundDinosaurs);
           
-          for (; ; ) {
+          for (;;) {
             System.out.print("Do you want to see more info about the found dinosaur(s)? (Y/N): ");
             String moreInfoChoice = sc.next();
             sc.nextLine(); // Consume the newline character after next()
             if (moreInfoChoice.equalsIgnoreCase("Y")) {
-              for (Dinosaur d : foundDinosaurs) {
+              foundDinosaurs.forEach(d -> {
                 d.info();
                 System.out.println("-------------------------");
-              }
+              });
               break;
             } else if (moreInfoChoice.equalsIgnoreCase("N")) {
               break;
@@ -584,9 +580,7 @@ public class DinosaurController {
     if (enclosures == null || enclosures.isEmpty()) {
       System.out.println("The enclosure(s) do not exist in the park\n");
     } else {
-      for (Enclosure e : enclosures) {
-        removeDinosaurFromEnclosure(e, dinosaur);
-      }
+      enclosures.forEach(e -> removeDinosaurFromEnclosure(e, dinosaur));
     }
   }
   
@@ -636,9 +630,7 @@ public class DinosaurController {
             if (dinosaurs.isEmpty()) {
               System.out.printf("No dinosaur(s) found for type '%s'\n", type);
             } else {
-              for (Dinosaur d : dinosaurs) {
-                removeDinosaur(d);
-              }
+              dinosaurs.forEach(d -> removeDinosaur(d));
             }
           }
           case 3 -> {
@@ -647,9 +639,7 @@ public class DinosaurController {
             if (dinosaurs.isEmpty()) {
               System.out.printf("No dinosaur(s) found for species '%s'\n", species.name());
             } else {
-              for (Dinosaur d : dinosaurs) {
-                removeDinosaur(d);
-              }
+              dinosaurs.forEach(d -> removeDinosaur(d));
             }
           }
           case 4 -> {
@@ -658,9 +648,7 @@ public class DinosaurController {
             if (dinosaurs.isEmpty()) {
               System.out.printf("No dinosaur(s) found for size '%s'\n", size.name());
             } else {
-              for (Dinosaur d : dinosaurs) {
-                removeDinosaur(d);
-              }
+              dinosaurs.forEach(d -> removeDinosaur(d));
             }
           }
           case 5 -> {

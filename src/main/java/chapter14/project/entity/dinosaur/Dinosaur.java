@@ -205,6 +205,18 @@ public sealed abstract class Dinosaur implements Actionable, Comparable<Dinosaur
   //-------------------------------------------------------------------------------------------------------------------
   
   /**
+   * Boosts the health score of the dinosaur by the specified amount. The health score will not exceed 100.
+   * @param boostAmount the amount to boost the health score.
+   */
+  public void boostHealthScore(int boostAmount) {
+    if (boostAmount < 0) return;
+    
+    this.healthScore = Math.min(this.healthScore + boostAmount, 100);
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
    * Compares this dinosaur to the specified object. The result is true if and only if the argument is not null and is 
    * a Dinosaur object that has the same name, birthdate, type, species, and size as this dinosaur.
    * @param o the object to compare this dinosaur against.
@@ -253,6 +265,7 @@ public sealed abstract class Dinosaur implements Actionable, Comparable<Dinosaur
         ", type=" + type.name() +
         ", species=" + species +
         ", size=" + size +
+        ", healthScore=" + healthScore +
         "]";
   }
   
