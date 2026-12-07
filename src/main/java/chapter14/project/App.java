@@ -11,11 +11,9 @@ import chapter14.project.api.*;
 import chapter14.project.entity.park.*;
 
 import java.time.LocalDate;
-import java.util.InputMismatchException;
-import java.util.Set;
-import java.util.HashSet;
-import java.util.Scanner;
+import java.util.*;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * Main application class for managing Mesozoic Eden Park. It handles the initialization of services,
@@ -170,8 +168,9 @@ public class App {
    */
   private static Set<Dinosaur> createDinosaurs() {
     Set<Dinosaur> dinosaurs = new HashSet<>();
+    Consumer<Dinosaur> addDinosaur = d -> dinosaurs.add(d);
     
-    dinosaurs.add(
+    Arrays.asList(
         new TerrestrialDinosaur(
             "Claire",
             LocalDate.of(2020, 5, 15),
@@ -181,9 +180,7 @@ public class App {
             68,
             217,
             65
-        )
-    );
-    dinosaurs.add(
+        ),
         new TerrestrialDinosaur(
             "Jago",
             LocalDate.of(1996, 10, 9),
@@ -193,9 +190,7 @@ public class App {
             77,
             412,
             48
-        )
-    );
-    dinosaurs.add(
+        ),
         new TerrestrialDinosaur(
             "Margot",
             LocalDate.of(1999, 4, 23),
@@ -205,9 +200,7 @@ public class App {
             67,
             408,
             35
-        )
-    );
-    dinosaurs.add(
+        ),
         new TerrestrialDinosaur(
             "Hermes",
             LocalDate.of(2021, 3, 30),
@@ -218,7 +211,8 @@ public class App {
             334,
             27
         )
-    );
+    ).forEach(addDinosaur);
+
     return dinosaurs;
   }
   
@@ -232,74 +226,67 @@ public class App {
    */
   private Set<Enclosure> createEnclosures(DinosaurService dinosaurService, EmployeeService employeeService) {
     Set<Enclosure> enclosures = new HashSet<>();
+    Consumer<Enclosure> addEnclosure = e -> enclosures.add(e);
     
-    // add Raptors Park enclosure and the related dinosaurs and employees
-    enclosures.add(new Enclosure(
+    Arrays.asList(
+        new Enclosure(
             EnclosureType.RAPTORS_PARK,
             SafetyLevel.HIGH,
             getDinosaursByEnclosure(dinosaurService, EnclosureType.RAPTORS_PARK),
             getEmployeesByEnclosure(employeeService, EnclosureType.RAPTORS_PARK),
             98
-        )
-    );
-    // add Free Park enclosure and the related dinosaurs and employees
-    enclosures.add(new Enclosure(
+        ),
+        new Enclosure(
             EnclosureType.FREE_PARK,
             SafetyLevel.MEDIUM,
             getDinosaursByEnclosure(dinosaurService, EnclosureType.FREE_PARK),
             getEmployeesByEnclosure(employeeService, EnclosureType.FREE_PARK),
             95
-        )
-    );
-    // add Central Building enclosure and the related employees
-    enclosures.add(new Enclosure(
+        ),
+        new Enclosure(
             EnclosureType.CENTRAL_BUILDING,
             SafetyLevel.LOW,
             getDinosaursByEnclosure(dinosaurService, EnclosureType.CENTRAL_BUILDING),
             getEmployeesByEnclosure(employeeService, EnclosureType.CENTRAL_BUILDING),
             90
+        ),
+        new Enclosure(
+            EnclosureType.TICKETS_KIOSK,
+            SafetyLevel.LOW,
+            getDinosaursByEnclosure(dinosaurService, EnclosureType.TICKETS_KIOSK),
+            getEmployeesByEnclosure(employeeService, EnclosureType.TICKETS_KIOSK),
+            85
+        ),
+        new Enclosure(
+            EnclosureType.VET_CENTER,
+            SafetyLevel.MEDIUM,
+            getDinosaursByEnclosure(dinosaurService, EnclosureType.VET_CENTER),
+            getEmployeesByEnclosure(employeeService, EnclosureType.VET_CENTER),
+            92
+        ),
+        new Enclosure(
+            EnclosureType.FOOD_STORE,
+            SafetyLevel.MEDIUM,
+            getDinosaursByEnclosure(dinosaurService, EnclosureType.FOOD_STORE),
+            getEmployeesByEnclosure(employeeService, EnclosureType.FOOD_STORE),
+            85
+        ),
+        new Enclosure(
+            EnclosureType.PARKING_LOT,
+            SafetyLevel.LOW,
+            getDinosaursByEnclosure(dinosaurService, EnclosureType.PARKING_LOT),
+            getEmployeesByEnclosure(employeeService, EnclosureType.PARKING_LOT),
+            80
+        ),
+        new Enclosure(
+            EnclosureType.SURVEILLANCE_BUILDING,
+            SafetyLevel.MEDIUM,
+            getDinosaursByEnclosure(dinosaurService, EnclosureType.SURVEILLANCE_BUILDING),
+            getEmployeesByEnclosure(employeeService, EnclosureType.SURVEILLANCE_BUILDING),
+            90
         )
-    );
-    // add Tickets Kiosk enclosure and the related employees
-    enclosures.add(new Enclosure(
-        EnclosureType.TICKETS_KIOSK,
-        SafetyLevel.LOW,
-        getDinosaursByEnclosure(dinosaurService, EnclosureType.TICKETS_KIOSK),
-        getEmployeesByEnclosure(employeeService, EnclosureType.TICKETS_KIOSK),
-        85
-    ));
-    // add Vet Center enclosure and the related employees
-    enclosures.add(new Enclosure(
-        EnclosureType.VET_CENTER,
-        SafetyLevel.MEDIUM,
-        getDinosaursByEnclosure(dinosaurService, EnclosureType.VET_CENTER),
-        getEmployeesByEnclosure(employeeService, EnclosureType.VET_CENTER),
-        92
-    ));
-    // add Food Store enclosure and the related employees
-    enclosures.add(new Enclosure(
-        EnclosureType.FOOD_STORE,
-        SafetyLevel.MEDIUM,
-        getDinosaursByEnclosure(dinosaurService, EnclosureType.FOOD_STORE),
-        getEmployeesByEnclosure(employeeService, EnclosureType.FOOD_STORE),
-        85
-    ));
-    // add Parking Lot enclosure and the related employees
-    enclosures.add(new Enclosure(
-        EnclosureType.PARKING_LOT,
-        SafetyLevel.LOW,
-        getDinosaursByEnclosure(dinosaurService, EnclosureType.PARKING_LOT),
-        getEmployeesByEnclosure(employeeService, EnclosureType.PARKING_LOT),
-        80
-    ));
-    // add Surveillance Building enclosure and the related employees
-    enclosures.add(new Enclosure(
-        EnclosureType.SURVEILLANCE_BUILDING,
-        SafetyLevel.MEDIUM,
-        getDinosaursByEnclosure(dinosaurService, EnclosureType.SURVEILLANCE_BUILDING),
-        getEmployeesByEnclosure(employeeService, EnclosureType.SURVEILLANCE_BUILDING),
-        90
-    ));
+    ).forEach(addEnclosure);
+    
     return enclosures;
   }
   
@@ -311,213 +298,158 @@ public class App {
    */
   private Set<Employee> createEmployees() {
     Set<Employee> employees = new HashSet<>();
+    Consumer<Employee> addEmployee = e -> employees.add(e);
     
-    employees.add(
+    Arrays.asList(
         new Employee(
             "Mike",
             JobTitle.ZOOLOGIST,
             7,
             LocalDate.of(1986, 1, 10)
-        )
-    );
-    employees.add(
+        ),
         new Employee("Elsa",
             JobTitle.ZOOLOGIST,
             17,
             LocalDate.of(1979, 10, 17)
-        )
-    );
-    employees.add(
+        ),
         new Employee("Laura",
             JobTitle.CURATOR,
             2,
             LocalDate.of(1999, 5, 19)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "Loren",
             JobTitle.CURATOR,
             2,
             LocalDate.of(2001, 5, 3)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "Maria",
             JobTitle.CURATOR,
             7,
             LocalDate.of(1998, 2, 25)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "Mathew",
             JobTitle.CURATOR,
             10,
             LocalDate.of(1992, 8, 31)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "Juan",
             JobTitle.VETERINARIAN,
             9,
             LocalDate.of(1990, 11, 12)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "Jessie",
             JobTitle.VETERINARIAN,
             12,
             LocalDate.of(1990, 4, 21)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "Oscar",
             JobTitle.VETERINARY_TECHNICIAN,
             8,
             LocalDate.of(1992, 12, 1)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "Philip",
             JobTitle.GENERAL_DIRECTOR,
             11,
             LocalDate.of(1986, 7, 10)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "Lisa",
             JobTitle.EVENTS_MANAGER,
             12,
             LocalDate.of(1995, 11, 11)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "David",
             JobTitle.HR_MANAGER,
             15,
             LocalDate.of(1986, 9, 29)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "Jimmy",
             JobTitle.HR_ASSISTANT,
             3,
             LocalDate.of(1997, 7, 6)
-        )
-    );
-    employees.add(
-        new Employee(
-            "Angie",
-            JobTitle.PUBLIC_RELATIONS_MANAGER,
-            14,
-            LocalDate.of(1996, 1, 14)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "Antony",
             JobTitle.FINANCE_MANAGER,
             17,
             LocalDate.of(1988, 9, 20)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "Larry",
             JobTitle.SECURITY_MANAGER,
             24,
             LocalDate.of(1980, 2, 11)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "James",
             JobTitle.SECURITY_OFFICER,
             12,
             LocalDate.of(1991, 1, 1)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "Nina",
             JobTitle.SECURITY_OFFICER,
             9,
             LocalDate.of(1994, 8, 25)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "Henry",
             JobTitle.PARK_MANAGER,
             7,
             LocalDate.of(1999, 12, 5)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "Sophie",
             JobTitle.TICKETS_MANAGER,
             4,
             LocalDate.of(2002, 6, 7)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "Sousan",
             JobTitle.TICKETS_MANAGER,
             8,
             LocalDate.of(2000, 3, 3)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "Paula",
             JobTitle.CLEANING_STAFF,
             12,
             LocalDate.of(1989, 6, 16)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "Laura",
             JobTitle.CLEANING_STAFF,
             10,
             LocalDate.of(1992, 4, 22)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "Fenia",
             JobTitle.CLEANING_STAFF,
             5,
             LocalDate.of(1998, 10, 30)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "Robert",
             JobTitle.MAINTENANCE_STAFF,
             6,
             LocalDate.of(1995, 5, 9)
-        )
-    );
-    employees.add(
+        ),
         new Employee(
             "Howard",
             JobTitle.MAINTENANCE_STAFF,
             17,
             LocalDate.of(1983, 11, 19)
         )
-    );
+    ).forEach(addEmployee);
     
     return employees;
   }
@@ -530,47 +462,39 @@ public class App {
    */
   private Set<Ticket> createTickets() {
     Set<Ticket> tickets = new HashSet<>();
+    Consumer<Ticket> addTicket = t -> tickets.add(t);
     
-    tickets.add(
+    Arrays.asList(
         new RegularTicket(
             TicketType.CHILD,
             new Visitor("Steve", "Cole", "6987898678"),
             true
-        )
-    );
-    tickets.add(
+        ),
         new RegularTicket(
             TicketType.CHILD,
             new Visitor("Moana", "Cole", "6987898678"),
             true
-        )
-    );
-    tickets.add(
+        ),
         new RegularTicket(
             TicketType.ADULT,
             new Visitor("Henry", "Cole", "6987898678"),
-            true)
-    );
-    tickets.add(
+            true
+        ),
         new Ticket(
             TicketType.ADULT,
             new Visitor("Ariana", "Harris", "6986564123")
-        )
-    );
-    tickets.add(
+        ),
         new RegularTicket(
             TicketType.ELDER,
             new Visitor("Louis", "Farrel", "6944455661"),
             false
-        )
-    );
-    tickets.add(
+        ),
         new SeasonTicket(
             TicketType.SEASON_6,
             new Visitor("Sousan", "Ronald", "6955858578"),
             LocalDate.of(2025, 11, 1)
         )
-    );
+    ).forEach(addTicket);
     
     return tickets;
   }
@@ -583,8 +507,9 @@ public class App {
    */
   private Set<Vehicle> createVehicles() {
     Set<Vehicle> vehicles = new HashSet<>();
+    Consumer<Vehicle> addVehicle = v -> vehicles.add(v);
     
-    vehicles.add(
+    Arrays.asList(
         new Car(
             "Toyota",
             "RAV4",
@@ -592,18 +517,14 @@ public class App {
             "White",
             4,
             180
-        )
-    );
-    vehicles.add(
+        ),
         new Car(
             "Toyota",
             "RAV4",
             2022,
             "White",
             4, 200
-        )
-    );
-    vehicles.add(
+        ),
         new Car(
             "Ford",
             "Raptor",
@@ -611,9 +532,7 @@ public class App {
             "White",
             4,
             200
-        )
-    );
-    vehicles.add(
+        ),
         new Car(
             "Ford",
             "Raptor",
@@ -621,9 +540,7 @@ public class App {
             "White",
             4,
             200
-        )
-    );
-    vehicles.add(
+        ),
         new Car(
             "Jeep",
             "Wrangler",
@@ -631,9 +548,7 @@ public class App {
             "White",
             4,
             190
-        )
-    );
-    vehicles.add(
+        ),
         new Car(
             "Jeep",
             "Wrangler",
@@ -641,9 +556,7 @@ public class App {
             "White",
             4,
             190
-        )
-    );
-    vehicles.add(
+        ),
         new Truck(
             "Volvo",
             "FMX",
@@ -653,9 +566,7 @@ public class App {
             5,
             130,
             15000
-        )
-    );
-    vehicles.add(
+        ),
         new Truck(
             "Volvo",
             "FMX",
@@ -665,9 +576,7 @@ public class App {
             5,
             130,
             15000
-        )
-    );
-    vehicles.add(
+        ),
         new Truck(
             "Volvo",
             "FH 16",
@@ -677,9 +586,7 @@ public class App {
             5,
             130,
             20000
-        )
-    );
-    vehicles.add(
+        ),
         new Truck(
             "Volvo",
             "FH 16",
@@ -689,9 +596,7 @@ public class App {
             5,
             130,
             20000
-        )
-    );
-    vehicles.add(
+        ),
         new Motorcycle(
             "Suzuki",
             "V-Strom 600",
@@ -699,9 +604,7 @@ public class App {
             "White",
             2,
             180
-        )
-    );
-    vehicles.add(
+        ),
         new Motorcycle(
             "Suzuki",
             "V-Strom 600",
@@ -709,9 +612,7 @@ public class App {
             "White",
             2,
             180
-        )
-    );
-    vehicles.add(
+        ),
         new Helicopter(
             "Agusta",
             "AW109 GrandNew",
@@ -722,9 +623,7 @@ public class App {
             681,
             3050,
             3200
-        )
-    );
-    vehicles.add(
+        ),
         new Helicopter(
             "Agusta",
             "AW09",
@@ -736,7 +635,7 @@ public class App {
             2900,
             1500
         )
-    );
+    ).forEach(addVehicle);
     
     return vehicles;
   }
@@ -770,9 +669,10 @@ public class App {
    */
   private Set<Employee> getEmployeesByEnclosure(EmployeeService employeeService, EnclosureType enclosureType) {
     Set<Employee> employees = new HashSet<>();
-    for (JobTitle jobTitle : enclosureType.getEmployeeJobTitles()) {
-      employees.addAll(employeeService.getEmployees(jobTitle));
-    }
+    
+    Consumer<JobTitle> addEmployee = j -> employees.addAll(employeeService.getEmployees(j));
+    enclosureType.getEmployeeJobTitles().forEach(addEmployee);
+    
     return employees;
   }
   
@@ -786,9 +686,9 @@ public class App {
    */
   private Set<Dinosaur> getDinosaursByEnclosure(DinosaurService dinosaurService, EnclosureType enclosureType) {
     Set<Dinosaur> dinosaurs = new HashSet<>();
-    for (DinosaurSpecies dinosaurSpecies : enclosureType.getDinosaurSpecies()) {
-      dinosaurs.addAll(dinosaurService.getDinosaurs(dinosaurSpecies));
-    }
+    Consumer<DinosaurSpecies> addDinosaur = d -> dinosaurs.addAll(dinosaurService.getDinosaurs(d));
+    enclosureType.getDinosaurSpecies().forEach(addDinosaur);
+
     return dinosaurs;
   }
   
