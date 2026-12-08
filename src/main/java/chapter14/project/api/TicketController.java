@@ -1,6 +1,7 @@
 package chapter14.project.api;
 
 import chapter14.project.entity.ticket.*;
+import chapter14.project.exception.AppException;
 import chapter14.project.exception.InputException;
 import chapter14.project.service.TicketService;
 
@@ -69,6 +70,12 @@ public class TicketController {
           Please try again or return to Main Menu...
         """, e.getMessage()
         );
+      } catch (AppException e) {
+        System.out.printf("""
+          Error while managing managing tickets: %s
+          Please try again or return to the Main Menu...
+        """, e.getMessage()
+        );
       }
     }
   }
@@ -127,7 +134,7 @@ public class TicketController {
   private void printTicketSubMenuOptions(String action) {
     System.out.printf("""
     
-    %s by:
+    Tickets Service - %s by:
     1. Ticket ID
     2. Ticket Name
     3. Ticket Phone

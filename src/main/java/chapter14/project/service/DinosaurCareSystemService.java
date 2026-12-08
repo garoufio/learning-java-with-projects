@@ -6,6 +6,7 @@ import chapter14.project.entity.enclosure.Enclosure;
 import chapter14.project.entity.park.DinosaurCareSystem;
 import chapter14.project.entity.park.ParkNotification;
 import chapter14.project.exception.DinosaurIllException;
+import chapter14.project.exception.EnclosureBreachException;
 
 import java.util.Arrays;
 import java.util.Set;
@@ -139,18 +140,40 @@ public class DinosaurCareSystemService {
   
   /**
    * Checks the security of all enclosures in the DinosaurCareSystem. If any enclosure is found to be unsafe (security
-   * score below the defined threshold), it throws an Exception with a message indicating the number of unsafe
-   * enclosures. If all enclosures are safe, it prints a message indicating that all enclosures are safe.
-   * @throws Exception if any enclosure is found to be unsafe.
+   * score below the defined threshold), it throws an EnclosureBreachException with a message indicating the number of
+   * unsafe enclosures. If all enclosures are safe, it prints a message indicating that all enclosures are safe.
+   * @throws EnclosureBreachException if any enclosure is found to be unsafe.
    * @see Enclosure
    */
   public void checkEnclosuresSecurity() {
     try {
       dinosaurCareSystem.checkEnclosuresSecurity();
       System.out.println("All enclosures are safe");
-    } catch (Exception e) {
+    } catch (EnclosureBreachException e) {
       DinosaurCareSystem.sendNotification(ParkNotification.ATTENTION, e.getMessage(), true);
     }
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Returns a set of all enclosures currently in the DinosaurCareSystem. If there are no enclosures, it returns an
+   * empty set.
+   * @return a set of all enclosures currently in the DinosaurCareSystem.
+   */
+  public Set<Enclosure> getEnclosures() {
+    return dinosaurCareSystem.getEnclosures();
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Returns a set of all breached enclosures currently in the DinosaurCareSystem, i.e., those with a security score
+   * below the defined threshold. If there are no breached enclosures, it returns an empty set.
+   * @return a set of breached enclosures.
+   */
+  public Set<Enclosure> getBreachedEnclosures() {
+    return dinosaurCareSystem.getBreachedEnclosures();
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -249,7 +272,23 @@ public class DinosaurCareSystemService {
       System.out.println("No dinosaurs were provided for health boosting.");
       return;
     }
-    dinosaurs.forEach(dinosaur -> dinosaur.boostHealthScore(boostAmount));
+    dinosaurs.forEach(d -> d.boostHealthScore(boostAmount));
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Boosts the security level of the specified enclosures by a given boost amount. If the provided set of enclosures
+   * is null or empty, it prints a message and does not boost any enclosure's security level.
+   * @param enclosures the set of enclosures whose security level will be boosted.
+   * @param boostAmount the amount by which to boost the security level of each enclosure.
+   */
+  public void boostEnclosuresSecurity(Set<Enclosure> enclosures, int boostAmount) {
+    if (enclosures == null || enclosures.isEmpty()) {
+      System.out.println("No enclosures were provided for security boosting.");
+      return;
+    }
+    enclosures.forEach(e -> e.boostSecurityLevel(boostAmount));
   }
   
   //-------------------------------------------------------------------------------------------------------------------

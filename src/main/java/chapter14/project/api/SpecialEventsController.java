@@ -54,7 +54,7 @@ public class SpecialEventsController {
       try {
         System.out.print("""
             
-            Special events service:
+            Special Events Service:
             1. Show all Special Events
             2. Add Event
             3. Find Event
@@ -123,7 +123,7 @@ public class SpecialEventsController {
       try {
         System.out.print("""
             
-            Print Special Events sorted by:
+            Special Events Service - Print Special Events sorted by:
             1. No sorting
             2. Default
             3. ID
@@ -261,7 +261,7 @@ public class SpecialEventsController {
   private void printSpecialEventSubmenuOptions(String action) {
     System.out.printf("""
     
-    %s by:
+    Special Events Service - %s by:
     1. Event id
     2. Event name
     3. Event contact phone

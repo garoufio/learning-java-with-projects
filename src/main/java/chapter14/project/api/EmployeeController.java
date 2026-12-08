@@ -116,7 +116,7 @@ public class EmployeeController {
       try {
         System.out.print("""
             
-            Print employees sorted by
+            Employees service - Print employees sorted by
             1. No sorting
             2. Default
             3. Name
@@ -192,7 +192,7 @@ public class EmployeeController {
       try {
         System.out.printf("""
             
-            Search by:
+            Employees service - Search by:
             1. Employee name
             2. Employee job title
             3. Detailed search
@@ -278,7 +278,7 @@ public class EmployeeController {
       try {
         System.out.print("""
             
-            Edit by:
+            Employees service - Edit by:
             1. Name
             2. Detailed search
             3. Return to employee menu
@@ -406,7 +406,7 @@ public class EmployeeController {
       try {
         System.out.print("""
             
-            Remove by:
+            Employees service - Remove by:
             1. Employee name
             2. Employee job title
             3. Detailed search
@@ -419,9 +419,7 @@ public class EmployeeController {
           case 1 -> {
             String name = Util.readEmployeeName(sc);
             Set<Employee> employees = employeeService.getEmployee(name);
-            for (Employee e : employees) {
-              removeEmployee(e);
-            }
+            employees.forEach(this::removeEmployee);
           }
           case 2 -> {
             JobTitle jobTitle = Util.readEmployeeJobTitle(sc);
@@ -429,9 +427,7 @@ public class EmployeeController {
             if (employees.isEmpty()) {
               System.out.printf("No employees(s) found for job title '%s'\n", jobTitle);
             } else {
-              for (Employee e : employees) {
-                removeEmployee(e);
-              }
+              employees.forEach(this::removeEmployee);
             }
           }
           case 3 -> {
@@ -468,7 +464,7 @@ public class EmployeeController {
       try {
         System.out.print("""
             
-            Employees schedule management:
+            Employees service - Employees schedule management:
             1. Show employees schedule
             2. Set day off
             3. Return to employee menu
@@ -503,7 +499,7 @@ public class EmployeeController {
         try {
           System.out.print("""
               
-              Show weekly schedule by:
+              Employees service - Show weekly schedule by:
               1. All employees
               2. Employee name
               3. Employee job title
@@ -587,7 +583,7 @@ public class EmployeeController {
       try {
         System.out.print("""
             
-            Set by:
+            Employees service - Set Days Off by:
             1. Name
             2. Detailed search
             3. Return to employee menu

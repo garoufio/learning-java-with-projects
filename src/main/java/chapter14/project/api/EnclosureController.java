@@ -65,26 +65,13 @@ public class EnclosureController {
         int choice = sc.nextInt();
         sc.nextLine(); // Consume the newline character after nextInt()
         switch (choice) {
-          case 1:
-            printEnclosures();
-            break;
-          case 2:
-            addEnclosure();
-            break;
-          case 3:
-            findEnclosure();
-            break;
-          case 4:
-            editEnclosure();
-            break;
-          case 5:
-            removeEnclosure();
-            break;
-          case 6:
-            System.out.println("Returning to main menu...");
-            break;
-          default:
-            System.out.println("Invalid choice. Please try again.");
+          case 1 -> printEnclosures();
+          case 2 -> addEnclosure();
+          case 3 -> findEnclosure();
+          case 4 -> editEnclosure();
+          case 5 -> removeEnclosure();
+          case 6 -> System.out.println("Returning to main menu...");
+          default -> System.out.println("Invalid choice. Please try again.");
         }
         if (choice == 6) {
           System.out.println();
@@ -136,7 +123,7 @@ public class EnclosureController {
       try {
         System.out.print("""
             
-            Print enclosures sorted by:
+            Enclosures service - Print enclosures sorted by:
             1. No sorting
             2. Default
             3. Type
@@ -179,7 +166,7 @@ public class EnclosureController {
     SafetyLevel  safetyLevel = Util.readSafetyLevel(sc);
     int securityLevel = 100;
     if (Util.readEditEnclosure(sc, null, "security level", "Add").equals("Y")) {
-      securityLevel = Util.readEnclosureSecurityLevel(sc);
+      securityLevel = Util.readEnclosureIntField(sc, "security level (0-100)");
     }
     Enclosure enclosure = new Enclosure(
         enclosureType,
@@ -203,7 +190,7 @@ public class EnclosureController {
   public void findEnclosure() {
     for (;;) {
       try {
-        System.out.printf("\nSearch by:\n");
+        System.out.printf("\nEnclosures service - Search by:\n");
         System.out.println("1. Enclosure Type");
         System.out.println("2. SafetyLevel");
         System.out.println("3. Dinosaur name");
@@ -315,7 +302,7 @@ public class EnclosureController {
     
     // change security level
     if (Util.readEditEnclosure(sc, null, "security level", "Edit").equals("Y")) {
-      int securityLevel = Util.readEnclosureSecurityLevel(sc);
+      int securityLevel = Util.readEnclosureIntField(sc, "security level (0-100)");
       enclosure.setSecurityLevel(securityLevel);
     }
   }
@@ -330,7 +317,7 @@ public class EnclosureController {
   public void editEnclosure() {
     for (;;) {
       try {
-        System.out.printf("\nEdit by:\n");
+        System.out.printf("\nEnclosures service - Edit by:\n");
         System.out.println("1. Enclosure Type");
         System.out.println("2. Return to enclosure menu");
         System.out.print("Enter your choice: ");
@@ -374,7 +361,7 @@ public class EnclosureController {
   public void removeEnclosure() {
     for (;;) {
       try {
-        System.out.printf("\nRemove by:\n");
+        System.out.printf("\nEnclosures service - Remove by:\n");
         System.out.println("1. Enclosure Type");
         System.out.println("2. Return to enclosure menu");
         System.out.println("Enter  your choice: ");

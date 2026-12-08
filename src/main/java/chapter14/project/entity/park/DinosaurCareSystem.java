@@ -8,6 +8,7 @@ import chapter14.project.exception.EnclosureBreachException;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 /**
@@ -49,6 +50,13 @@ public class DinosaurCareSystem {
   public void checkDinosaursHealth() throws DinosaurIllException {
     if (dinosaurs == null || dinosaurs.isEmpty()) return;
     
+    Consumer<Dinosaur> healthMessage = d -> System.out.printf(
+        "Dinosaur '%s' of species '%s' is healthy with health score = %d.\n",
+        d.getName(),
+        d.getSpecies().name(),
+        d.getHealthScore()
+    );
+    
     for (Dinosaur dinosaur : dinosaurs) {
       if (dinosaur == null) continue;
       if (dinosaur.getHealthScore() < DINOSAUR_HEALTH_THRESHOLD) {
@@ -59,6 +67,8 @@ public class DinosaurCareSystem {
                 dinosaur.getSpecies().name(),
                 dinosaur.getHealthScore())
         );
+      } else {
+        healthMessage.accept(dinosaur);
       }
     }
   }
@@ -72,6 +82,12 @@ public class DinosaurCareSystem {
   public void checkEnclosuresSecurity() throws EnclosureBreachException {
     if (enclosures == null || enclosures.isEmpty()) return;
     
+    Consumer<Enclosure> securityMessage = e -> System.out.printf(
+        "Enclosure of type '%s' is secure with security level = %d.\n",
+        e.getEnclosureType(),
+        e.getSecurityLevel()
+    );
+    
     for (Enclosure enclosure : enclosures) {
       if (enclosure == null) continue;
       if (enclosure.getSecurityLevel() < ENCLOSURE_SECURITY_THRESHOLD) {
@@ -81,6 +97,8 @@ public class DinosaurCareSystem {
                 enclosure.getSecurityLevel()
             )
         );
+      } else {
+        securityMessage.accept(enclosure);
       }
     }
   }
@@ -164,6 +182,29 @@ public class DinosaurCareSystem {
       return enclosures.remove(enclosure);
     }
     return false;
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  public Set<Enclosure> getEnclosures() {
+    if (enclosures == null || enclosures.isEmpty()) return Set.of();
+    
+    return Set.copyOf(enclosures);
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Returns a list of all breached enclosures currently in the system, i.e., those with a security level below the
+   * defined threshold.
+   * @return a Set of breached enclosures.
+   */
+  public Set<Enclosure> getBreachedEnclosures() {
+    if (enclosures == null || enclosures.isEmpty()) return Set.of();
+    
+    return enclosures.stream()
+        .filter(e -> e != null && e.getSecurityLevel() < ENCLOSURE_SECURITY_THRESHOLD)
+        .collect(Collectors.toSet());
   }
   
   //-------------------------------------------------------------------------------------------------------------------

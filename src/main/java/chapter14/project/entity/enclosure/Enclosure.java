@@ -259,6 +259,20 @@ public class Enclosure implements Comparable<Enclosure> {
   //-------------------------------------------------------------------------------------------------------------------
   
   /**
+   * Boosts the security level of the enclosure by the specified amount. The security level will not exceed 100.
+   * @param boostAmount the amount to boost the security level by.
+   */
+  public void boostSecurityLevel(int boostAmount) {
+    if (boostAmount <= 0) {
+      System.out.println("Boost amount must be positive.");
+      return;
+    }
+    this.securityLevel = Math.min(this.securityLevel + boostAmount, 100);
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
    * Compares this enclosure with the specified object for equality. Two enclosures are considered equal if they have 
    * the same enclosure type, safety level, and contain exactly the same dinosaurs and employees.
    * @param o the object to be compared for equality with this enclosure.

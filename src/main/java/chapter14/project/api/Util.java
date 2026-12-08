@@ -812,20 +812,21 @@ public class Util {
    * Prompts the user to enter the security level of an enclosure. In case of an input error, an InputException will be 
    * thrown and an AppException will be thrown if a critical and unrecoverable error occurs while reading user input.
    * @param sc the Scanner object used for reading user input.
+   * @param fieldName the name of the field for which the security level is being entered.
    * @return the entered security level as an integer (0-100).
    * @throws InputException if an error occurs while reading user input.
    * @throws AppException if a critical and unrecoverable error occurs while reading user input.
    */
-  protected static int readEnclosureSecurityLevel(Scanner sc) throws InputException, AppException {
+  protected static int readEnclosureIntField(Scanner sc, String fieldName) throws InputException, AppException {
     try {
-      System.out.print("Enter enclosure security level (0-100): ");
-      int securityLevel = sc.nextInt();
+      System.out.printf("Enter %s: ", fieldName);
+      int value = sc.nextInt();
       sc.nextLine();
-      return securityLevel;
+      return value;
     } catch (InputMismatchException e) {
-      throw new InputException("Cannot read 'enclosure security level': " + e.getMessage());
+      throw new InputException("Cannot read '" + fieldName + "': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
-      throw new AppException("Critical error occurred in 'readEnclosureSecurityLevel':" + e.getMessage());
+      throw new AppException("Critical error occurred in 'readEnclosureIntField':" + e.getMessage());
     }
   }
   

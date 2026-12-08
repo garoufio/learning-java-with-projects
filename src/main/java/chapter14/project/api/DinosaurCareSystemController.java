@@ -2,6 +2,7 @@ package chapter14.project.api;
 
 import chapter14.project.entity.activity.Activity;
 import chapter14.project.entity.dinosaur.Dinosaur;
+import chapter14.project.entity.enclosure.Enclosure;
 import chapter14.project.entity.park.DinosaurCareSystem;
 import chapter14.project.entity.park.ParkNotification;
 import chapter14.project.exception.AppException;
@@ -14,6 +15,7 @@ import java.util.HashSet;
 import java.util.InputMismatchException;
 import java.util.Set;
 import java.util.Scanner;
+import java.util.function.BiConsumer;
 
 public class DinosaurCareSystemController {
   
@@ -46,7 +48,7 @@ public class DinosaurCareSystemController {
       try {
         System.out.print("""
             
-            Dinosaurs Care System service:
+            Dinosaurs Care System Service:
             1. Dinosaurs Health
             2. Enclosures Security Score
             3. Activities Schedule
@@ -56,7 +58,7 @@ public class DinosaurCareSystemController {
         sc.nextLine(); // Consume the newline character after nextInt()
         switch (choice) {
           case 1 -> manageDinosaursHealth();
-          case 2 -> dinosaurCareSystemService.checkEnclosuresSecurity();
+          case 2 -> manageEnclosuresSecurity();
           case 3 -> manageActivitiesSchedule();
           case 4 -> {
             System.out.println();
@@ -70,7 +72,7 @@ public class DinosaurCareSystemController {
       } catch (AppException e) {
         System.out.printf("""
           Error while managing Dinosaur Care System: %s
-          Please try again or return to Main Menu...
+          Please try again or return to the Main Menu...
         """, e.getMessage()
         );
       }
@@ -88,9 +90,9 @@ public class DinosaurCareSystemController {
       try {
         System.out.print("""
             
-            Dinosaurs Care System service - Health Check:
+            Dinosaurs Care System Service - Health Check:
             1. Check Dinosaurs Health
-            2. Get Ill Dinosaurs
+            2. Find Ill Dinosaurs
             3. Boost Dinosaurs Health
             4. Return to Main Menu
             Enter your choice:\t""");
@@ -120,12 +122,6 @@ public class DinosaurCareSystemController {
       } catch (InputMismatchException e) {
         System.out.println("Invalid input. Please enter a number between 1 and 4.");
         sc.nextLine(); // Consume the invalid input
-      } catch (AppException e) {
-        System.out.printf("""
-          Error while managing Dinosaur Care System: %s
-          Please try again or return to Main Menu...
-        """, e.getMessage()
-        );
       }
     }
   }
@@ -141,7 +137,7 @@ public class DinosaurCareSystemController {
       try {
         System.out.print("""
             
-            Dinosaurs Care System service - Health Boosting:
+            Dinosaurs Care System Service - Health Boosting:
             1. Boost All Dinosaurs Health
             2. Boost Specific Dinosaur Health
             3. Return to Main Menu
@@ -173,12 +169,6 @@ public class DinosaurCareSystemController {
               Please try again or return to Main Menu...
             """, e.getMessage()
         );
-      } catch (AppException e) {
-        System.out.printf("""
-          Error while managing Dinosaur Care System: %s
-          Please try again or return to Main Menu...
-        """, e.getMessage()
-        );
       }
     }
   }
@@ -201,12 +191,75 @@ public class DinosaurCareSystemController {
       } catch (InputException e) {
         System.out.println("Invalid input. Please enter a valid number for health boosting.");
         sc.nextLine(); // Consume the invalid input
-      } catch (AppException e) {
-        System.out.printf("""
-          Error while managing Dinosaur Care System: %s
-          Please try again or return to Main Menu...
-        """, e.getMessage()
-        );
+      }
+    }
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Manages the security of enclosures by providing a menu for checking security, finding breached enclosures, and
+   * boosting security.
+   */
+  private void manageEnclosuresSecurity() {
+    for (;;) {
+      try {
+        System.out.print("""
+            
+            Dinosaurs Care System Service - Enclosures Security Check:
+            1. Check Enclosures Security
+            2. Find Breached Enclosures
+            3. Boost Enclosures Security
+            4. Return to Main Menu
+            Enter your choice:\t""");
+        int choice = sc.nextInt();
+        sc.nextLine();
+        switch (choice) {
+          case 1 -> dinosaurCareSystemService.checkEnclosuresSecurity();
+          case 2 -> {
+            Set<Enclosure> breachedEnclosures = dinosaurCareSystemService.getBreachedEnclosures();
+            if (breachedEnclosures.isEmpty()) {
+              System.out.println("All enclosures are secure in the Dinosaur Care System.");
+            } else {
+              breachedEnclosures.forEach(e -> DinosaurCareSystem.sendNotification(
+                  ParkNotification.WARNING,
+                  "Enclosure of type '" + e.getEnclosureType() + "' is breached with security level = " +
+                      e.getSecurityLevel() + ". ",
+                  true
+              ));
+            }
+          }
+          case 3 -> boostEnclosuresSecurity();
+          case 4 -> {
+            System.out.println();
+            return;
+          }
+          default -> System.out.println("Invalid choice. Please try again.");
+        }
+      } catch (InputMismatchException e) {
+        System.out.println("Invalid input. Please enter a number between 1 and 4.");
+        sc.nextLine();
+      }
+    }
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Boosts the security of all enclosures by prompting the user for a security boosting amount and applying it.
+   */
+  private void boostEnclosuresSecurity() {
+    for (;;) {
+      try {
+        int boostAmount = Util.readEnclosureIntField(sc, "security boosting amount");
+        if (boostAmount < 0) {
+          System.out.println("Security boosting amount must be a positive integer. Please try again.");
+          continue;
+        }
+        dinosaurCareSystemService.boostEnclosuresSecurity(dinosaurCareSystemService.getEnclosures(), boostAmount);
+      } catch (InputException e) {
+        System.out.println("Invalid input. Please enter a valid number for security boosting.");
+        sc.nextLine();
       }
     }
   }
@@ -222,7 +275,7 @@ public class DinosaurCareSystemController {
       try {
         System.out.print("""
             
-            Activities Schedule:
+            Dinosaurs Care System Service - Activities Schedule:
             1. View Activities Schedule
             2. Add Activity
             3. Remove Activity
@@ -313,7 +366,7 @@ public class DinosaurCareSystemController {
             if (dinosaurCareSystemService.removeActivity(a)) {
               System.out.printf("Activity '%s' was removed from the Dinosaur Care System\n", a.getName());
             } else {
-              System.out.printf("Activity '%s' was not removed from the Dinosaur Care System.\n", a);
+              System.out.printf("Activity '%s' was not removed from the Dinosaur Care System.\n", a.getName());
             }
           }
         });
@@ -330,18 +383,21 @@ public class DinosaurCareSystemController {
   private Set<Dinosaur> selectDinosaur() throws InputException {
     if (dinosaurCareSystemService.getDinosaurs().isEmpty()) return Set.of();
     
+    BiConsumer<Dinosaur, Integer> printDinosaurWithIndex = (d, i) ->
+        System.out.printf("%d. %s\n", i, d);
+    
     int choice;
     Set<Dinosaur> selectedDinosaurs = new HashSet<>();
     for (;;) {
       System.out.println("Select a dinosaur from the list:");
-      int i = 1;
-      for (Dinosaur d : dinosaurCareSystemService.getDinosaurs()) {
-        System.out.printf("%d. %s\n", i++, d);
-      }
+      Integer[] index = { 1 };
+      
+      dinosaurCareSystemService.getDinosaurs().forEach(d -> printDinosaurWithIndex.accept(d, index[0]));
+      index[0]++;
       System.out.printf("""
       %d. All
       Enter your choice:\t""",
-          i
+          index[0]
       );
       
       try {
@@ -351,9 +407,9 @@ public class DinosaurCareSystemController {
         sc.nextLine(); // Consume the invalid input
         throw new InputException("Invalid number while selecting dinosaur(s).");
       }
-      if (choice > 0 && choice < i) {
+      if (choice > 0 && choice < index[0]) {
         selectedDinosaurs.add((Dinosaur) dinosaurCareSystemService.getDinosaurs().toArray()[choice - 1]);
-      } else if (choice == i) {
+      } else if (choice == index[0]) {
         selectedDinosaurs.addAll(dinosaurCareSystemService.getDinosaurs());
         break;
       } else {

@@ -110,7 +110,7 @@ public class VehicleController {
       try {
         System.out.print("""
             
-            Sort by:
+            Vehicles service - Sort by:
             1. No sorting
             2. Default
             3. Make
@@ -214,7 +214,7 @@ public class VehicleController {
       try {
         System.out.print("""
             
-            Search by:
+            Vehicles service - Search by:
             1. Make
             2. Vehicle type
             3. Detailed search
@@ -345,7 +345,7 @@ public class VehicleController {
       try {
         System.out.print("""
             
-            Edit by:
+            Vehicles service - Edit by:
             1. Make
             2. Vehicle type
             3. Detailed search
@@ -443,7 +443,7 @@ public class VehicleController {
       try {
         System.out.print("""
             
-            Remove by:
+            Vehicles service - Remove by:
             1. Make
             2. Vehicle type
             3. Detailed search
