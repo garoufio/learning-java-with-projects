@@ -6,10 +6,11 @@ package chapter14.project.entity.park;
  */
 public enum ParkNotification {
   
+  ERROR("Internal error: ", "Please try again or return to the Main Menu"),
   ATTENTION("Attention: ",  "Immediate action is required."),
   WARNING("Warning: ", "Please monitor the situation closely."),
   INFO("Information: ",  "No immediate action is required."),
-  INVALID_INPUT("Invalid input: ", "Please check the input and try again."),
+  INVALID_INPUT("Invalid input: ", "Please try again."),
   INVALID_CHOICE("Invalid choice: ", "Please select a valid option from the menu.");
   
   //-------------------------------------------------------------------------------------------------------------------

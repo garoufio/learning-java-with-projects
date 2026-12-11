@@ -9,6 +9,7 @@ import chapter14.project.exception.InputException;
 import chapter14.project.service.DinosaurCareSystemService;
 import chapter14.project.service.DinosaurService;
 import chapter14.project.service.EnclosureService;
+import static chapter14.project.api.Util.*;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -69,37 +70,27 @@ public class DinosaurController {
             6. Return to main menu
             Enter your choice:\t"""
         );
-        
         int choice = sc.nextInt();
-        sc.nextLine(); // Consume the newline character after nextInt()
+        sc.nextLine();
         switch (choice) {
           case 1 -> printDinosaurs();
           case 2 -> addDinosaur();
           case 3 -> findDinosaur();
           case 4 -> editDinosaur();
           case 5 -> removeDinosaur();
-          case 6 -> System.out.println("Returning to main menu...");
-          default -> System.out.println("Invalid choice. Please try again.");
-        }
-        if (choice == 6) {
-          System.out.println();
-          break;
+          case 6 -> {
+            System.out.println();
+            return;
+          }
+          default -> invalidChoiceNotification.accept("");
         }
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 6.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 6.");
+        sc.nextLine();
       } catch (InputException e) {
-        System.out.printf("""
-          Error: %s
-          Please try again or return to Main Menu...
-        """, e.getMessage()
-        );
+        invalidInputNotification.accept(e.getMessage() + "\n");
       } catch (AppException e) {
-        System.out.printf("""
-          Error while managing Dinosaurs: %s
-          Please try again or return to Main Menu...
-        """, e.getMessage()
-        );
+        errorNotification.accept("error while managing dinosaurs: " + e.getMessage() + "\n");
       }
     }
   }
@@ -112,7 +103,7 @@ public class DinosaurController {
    */
   private void printDinosaurs(Collection<Dinosaur> dinosaurs) {
     if (dinosaurs == null || dinosaurs.isEmpty()) {
-      System.out.println("No dinosaurs were added");
+      infoBriefNotification.accept("no dinosaurs were added.");
       return;
     }
     dinosaurs.stream().filter(d -> d != null).forEach(System.out::println);
@@ -143,8 +134,7 @@ public class DinosaurController {
             Enter your choice:\t"""
         );
         int choice = sc.nextInt();
-        sc.nextLine(); // Consume the newline character after nextInt()
-        
+        sc.nextLine();
         switch (choice) {
           case 1 -> printDinosaurs(dinosaurService.getAllDinosaurs());
           case 2 -> printDinosaurs(sortDinosaurs(dinosaurService.getAllDinosaurs(), null));
@@ -155,13 +145,13 @@ public class DinosaurController {
           case 7 -> printDinosaurs(sortDinosaurs(dinosaurService.getAllDinosaurs(), DinosaurComparator.BY_SPECIES));
           case 8 -> printDinosaurs(sortDinosaurs(dinosaurService.getAllDinosaurs(), DinosaurComparator.BY_SIZE));
           case 9 -> printDinosaurs(sortDinosaurs(dinosaurService.getAllDinosaurs(), DinosaurComparator.BY_HEALTH_SCORE));
-          case 10 -> System.out.println("Returning to Dinosaur Menu...");
-          default -> System.out.println("Invalid choice. Please try again.");
+          case 10 -> System.out.println();
+          default -> invalidChoiceNotification.accept("");
         }
         if (choice > 0 && choice < 11) break;
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 10.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 10.");
+        sc.nextLine();
       }
     }
   }
@@ -178,58 +168,58 @@ public class DinosaurController {
    */
   public void addDinosaur() throws InputException {
     // read name
-    String name = Util.readDinosaurName(sc);
+    String name = readDinosaurName(sc);
     // read birthdate
-    LocalDate birthDate = Util.readDinosaurBirthDate(sc);
+    LocalDate birthDate = readDinosaurBirthDate(sc);
     // read dinosaur type
-    DinosaurType type = Util.readDinosaurType(sc);
+    DinosaurType type = readDinosaurType(sc);
     // read dinosaur species
-    DinosaurSpecies species = Util.readDinosaurSpecies(sc);
+    DinosaurSpecies species = readDinosaurSpecies(sc);
     // read dinosaur size
-    DinosaurSize size = Util.readDinosaurSize(sc);
+    DinosaurSize size = readDinosaurSize(sc);
     // read health score
     int healthScore = 100;
-    if (Util.readEditDinosaur(sc, null, "health score", "Add").equals("Y")) {
-      healthScore = Util.readDinosaurIntField(sc, "health score (0-100)");
+    if (readEditDinosaur(sc, null, "health score", "Add").equals("Y")) {
+      healthScore = readDinosaurIntField(sc, "health score (0-100)");
     }
     
     // create new dinosaur
     Dinosaur dinosaur = switch (species) {
       case TYRANNOSAURUS, TRICERATOPS, VELOCIRAPTOR, STEGOSAURUS, BRACHIOSAURUS,
            SPINOSAURUS, PARASAUROLOPHUS, ANKYLOSAURUS -> {
-        int height = Util.readDinosaurIntField(sc, "height (in centimeters)");
-        int speed = Util.readDinosaurIntField(sc, "max running speed (in Km/h)");
+        int height = readDinosaurIntField(sc, "height (in centimeters)");
+        int speed = readDinosaurIntField(sc, "max running speed (in Km/h)");
         yield new TerrestrialDinosaur(name, birthDate, type, species, size, healthScore, height, speed);
       }
       case PLIOSAURS -> {
-        int divingDepth = Util.readDinosaurIntField(sc, "max diving depth (in meters)");
-        int underwaterSpeed = Util.readDinosaurIntField(sc, "max underwater speed (in Km/h)");
-        boolean isAmphibious = Util.readDinosaurAmphibiousCapability(sc);
+        int divingDepth = readDinosaurIntField(sc, "max diving depth (in meters)");
+        int underwaterSpeed = readDinosaurIntField(sc, "max underwater speed (in Km/h)");
+        boolean isAmphibious = readDinosaurAmphibiousCapability(sc);
         yield new AquaticDinosaur(name, birthDate, type, species, size, healthScore, divingDepth, underwaterSpeed, isAmphibious);
       }
       case PTEROSAUR -> {
-        int wingspan = Util.readDinosaurIntField(sc, "wingspan (in centimeters)");
-        int maxAltitude = Util.readDinosaurIntField(sc, "max altitude (in meters)");
-        int flyingSpeed = Util.readDinosaurIntField(sc, "max flying speed (in Km/h)");
+        int wingspan = readDinosaurIntField(sc, "wingspan (in centimeters)");
+        int maxAltitude = readDinosaurIntField(sc, "max altitude (in meters)");
+        int flyingSpeed = readDinosaurIntField(sc, "max flying speed (in Km/h)");
         yield new FlyingDinosaur(name, birthDate, type, species, size, healthScore, wingspan, maxAltitude, flyingSpeed);
       }
       default -> {
-        System.out.printf("Invalid dinosaur species '%s'. No dinosaur has been added\n", species);
+        warningBriefNotification.accept("Invalid dinosaur species '%s'. No dinosaur has been added.".formatted(species));
         yield null;
       }
     };
     if (dinosaur == null) return;
     
     // add dinosaur into an eclosure
-    EnclosureType enclosureType = Util.readEnclosureType(sc);
+    EnclosureType enclosureType = readEnclosureType(sc);
     if (enclosureType != null) {
       Enclosure enclosure = enclosureService.getEnclosure(enclosureType);
       if (enclosure != null) {
         if (enclosure.addDinosaur(dinosaur)) {
           dinosaurService.addDinosaurs(dinosaur);
-        } else System.out.println("The dinosaur could not be added to this enclosure. Please try again");
-      } else System.out.println("The selected enclosure does not exist in the park. Please try again");
-    } else System.out.println("Invalid enclosure type. No dinosaur has been added\n");
+        } else warningBriefNotification.accept("the dinosaur could not be added to this enclosure. Please try again");
+      } else warningBriefNotification.accept("the selected enclosure does not exist in the park. Please try again.");
+    } else warningBriefNotification.accept("invalid enclosure type. No dinosaur has been added.");
     
     // add dinosaur into the dinosaur care system
     dinosaurCareSystemService.addDinosaurs(dinosaur);
@@ -266,77 +256,77 @@ public class DinosaurController {
       try {
         printDinosaurSubmenuOptions("Find");
         int choice = sc.nextInt();
-        sc.nextLine(); // Consume the newline character after nextInt()
+        sc.nextLine();
         Set<Dinosaur> foundDinosaurs = switch (choice) {
           case 1 -> {
-            String name = Util.readDinosaurName(sc);
+            String name = readDinosaurName(sc);
             Dinosaur dinosaur = dinosaurService.getDinosaur(name);
             if (dinosaur == null) {
-              System.out.printf("Dinosaur '%s' not found\n", name);
+              infoBriefNotification.accept("Dinosaur '%s' not found.".formatted(name));
               yield Set.of();
             } else yield Set.of(dinosaur);
           }
           case 2 -> {
-            DinosaurType type = Util.readDinosaurType(sc);
+            DinosaurType type = readDinosaurType(sc);
             Set<Dinosaur> dinosaurs = dinosaurService.getDinosaurs(type);
             if (dinosaurs.isEmpty()) {
-              System.out.printf("No dinosaur(s) found for type '%s'\n", type.name());
+              infoBriefNotification.accept("No dinosaur(s) found for type '%s'.".formatted(type.name()));
               yield Set.of();
             } else yield dinosaurs;
           }
           case 3 -> {
-            DinosaurSpecies species = Util.readDinosaurSpecies(sc);
+            DinosaurSpecies species = readDinosaurSpecies(sc);
             Set<Dinosaur> dinosaurs = dinosaurService.getDinosaurs(species);
             if (dinosaurs.isEmpty()) {
-              System.out.printf("No dinosaur(s) found for species '%s'\n", species.name());
+              infoBriefNotification.accept("No dinosaur(s) found for species '%s'.".formatted(species.name()));
               yield Set.of();
             } else yield dinosaurs;
           }
           case 4 -> {
-            DinosaurSize size = Util.readDinosaurSize(sc);
+            DinosaurSize size = readDinosaurSize(sc);
             Set<Dinosaur> dinosaurs = dinosaurService.getDinosaurs(size);
             if (dinosaurs.isEmpty()) {
-              System.out.printf("No dinosaur(s) found for size '%s'\n", size.name());
+              infoBriefNotification.accept("no dinosaur(s) found for size '%s'.".formatted(size.name()));
               yield Set.of();
             } else yield dinosaurs;
           }
           case 5 -> {
-            String name = Util.readDinosaurName(sc);
-            LocalDate birthDate = Util.readDinosaurBirthDate(sc);
-            DinosaurType type = Util.readDinosaurType(sc);
-            DinosaurSpecies species = Util.readDinosaurSpecies(sc);
-            DinosaurSize size = Util.readDinosaurSize(sc);
+            String name = readDinosaurName(sc);
+            LocalDate birthDate = readDinosaurBirthDate(sc);
+            DinosaurType type = readDinosaurType(sc);
+            DinosaurSpecies species = readDinosaurSpecies(sc);
+            DinosaurSize size = readDinosaurSize(sc);
             Dinosaur dinosaur = switch (species) {
               case TYRANNOSAURUS, TRICERATOPS, VELOCIRAPTOR, STEGOSAURUS, BRACHIOSAURUS,
                    SPINOSAURUS, PARASAUROLOPHUS, ANKYLOSAURUS -> {
-                int height = Util.readDinosaurIntField(sc, "height (in centimeters)");
-                int speed = Util.readDinosaurIntField(sc, "max running speed (in Km/h)");
+                int height = readDinosaurIntField(sc, "height (in centimeters)");
+                int speed = readDinosaurIntField(sc, "max running speed (in Km/h)");
                 yield new TerrestrialDinosaur(name, birthDate, type, species, size, height, speed);
               }
               case PLIOSAURS -> {
-                int divingDepth = Util.readDinosaurIntField(sc, "max diving depth (in meters)");
-                int underwaterSpeed = Util.readDinosaurIntField(sc, "max underwater speed (in Km/h)");
-                boolean isAmphibious = Util.readDinosaurAmphibiousCapability(sc);
+                int divingDepth = readDinosaurIntField(sc, "max diving depth (in meters)");
+                int underwaterSpeed = readDinosaurIntField(sc, "max underwater speed (in Km/h)");
+                boolean isAmphibious = readDinosaurAmphibiousCapability(sc);
                 yield new AquaticDinosaur(name, birthDate, type, species, size, divingDepth, underwaterSpeed, isAmphibious);
               }
               case PTEROSAUR -> {
-                int wingspan = Util.readDinosaurIntField(sc, "wingspan (in centimeters)");
-                int maxAltitude = Util.readDinosaurIntField(sc, "max altitude (in meters)");
-                int flyingSpeed = Util.readDinosaurIntField(sc, "max flying speed (in Km/h)");
+                int wingspan = readDinosaurIntField(sc, "wingspan (in centimeters)");
+                int maxAltitude = readDinosaurIntField(sc, "max altitude (in meters)");
+                int flyingSpeed = readDinosaurIntField(sc, "max flying speed (in Km/h)");
                 yield new FlyingDinosaur(name, birthDate, type, species, size, wingspan, maxAltitude, flyingSpeed);
               }
               default -> null;
             };
             Dinosaur foundDinosaur = dinosaurService.getDinosaur(dinosaur);
             if (foundDinosaur == null) {
-              if (dinosaur == null) System.out.println("No dinosaur found with the provided details");
-              else System.out.printf("Dinosaur not found with the provided details: %s\n", dinosaur);
+              if (dinosaur == null) infoBriefNotification.accept("no dinosaur found with the provided details.");
+              else infoBriefNotification.accept("dinosaur not found with the provided details: %s".formatted(dinosaur));
               yield Set.of();
             } else yield Set.of(foundDinosaur);
           }
           case 6 -> Set.of();
           default -> {
-            System.out.println("Invalid choice. Please try again");
+            invalidChoiceNotification.accept("");
             yield Set.of();
           }
         };
@@ -346,7 +336,7 @@ public class DinosaurController {
           for (;;) {
             System.out.print("Do you want to see more info about the found dinosaur(s)? (Y/N): ");
             String moreInfoChoice = sc.next();
-            sc.nextLine(); // Consume the newline character after next()
+            sc.nextLine();
             if (moreInfoChoice.equalsIgnoreCase("Y")) {
               foundDinosaurs.forEach(d -> {
                 d.info();
@@ -356,20 +346,16 @@ public class DinosaurController {
             } else if (moreInfoChoice.equalsIgnoreCase("N")) {
               break;
             } else {
-              System.out.println("Invalid choice. Please enter Y or N");
+              invalidChoiceBriefNotification.accept("Invalid choice. Please enter Y or N.");
             }
           }
         }
         if (choice > 0 && choice < 7) break;
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 6.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 6.");
+        sc.nextLine();
       } catch (InputException e) {
-        System.out.printf("""
-          Error while finding dinosaur: %s
-          Please try again or return to Dinosaur Menu...
-        """, e.getMessage()
-        );
+        invalidInputNotification.accept(e.getMessage() + "\n");
       }
     }
   }
@@ -384,86 +370,86 @@ public class DinosaurController {
    */
   private void editDinosaurDetails(Dinosaur dinosaur) throws InputException {
     // change name
-    if (Util.readEditDinosaur(sc, null, "name", "Edit").equals("Y")) {
-      String newName = Util.readDinosaurName(sc);
+    if (readEditDinosaur(sc, null, "name", "Edit").equals("Y")) {
+      String newName = readDinosaurName(sc);
       dinosaur.setName(newName);
     }
     // change birthdate
-    if (Util.readEditDinosaur(sc, null, "birth date", "Edit").equals("Y")) {
-      LocalDate newBirthDate = Util.readDinosaurBirthDate(sc);
+    if (readEditDinosaur(sc, null, "birth date", "Edit").equals("Y")) {
+      LocalDate newBirthDate = readDinosaurBirthDate(sc);
       dinosaur.setBirthDate(newBirthDate);
     }
     // change species
-    if (Util.readEditDinosaur(sc, null, "species", "Edit").equals("Y")) {
-      DinosaurSpecies newSpecies = Util.readDinosaurSpecies(sc);
+    if (readEditDinosaur(sc, null, "species", "Edit").equals("Y")) {
+      DinosaurSpecies newSpecies = readDinosaurSpecies(sc);
       dinosaur.setSpecies(newSpecies);
     }
     // change type
-    if (Util.readEditDinosaur(sc, null, "type", "Edit").equals("Y")) {
-      DinosaurType newType = Util.readDinosaurType(sc);
+    if (readEditDinosaur(sc, null, "type", "Edit").equals("Y")) {
+      DinosaurType newType = readDinosaurType(sc);
       dinosaur.setType(newType);
     }
     // change size
-    if (Util.readEditDinosaur(sc, null, "size", "Edit").equals("Y")) {
-      DinosaurSize newSize = Util.readDinosaurSize(sc);
+    if (readEditDinosaur(sc, null, "size", "Edit").equals("Y")) {
+      DinosaurSize newSize = readDinosaurSize(sc);
       dinosaur.setSize(newSize);
     }
     // change health score
-    if (Util.readEditDinosaur(sc, null, "health score", "Edit").equals("Y")) {
-      int newHealthScore = Util.readDinosaurIntField(sc, "health score (0-100)");
+    if (readEditDinosaur(sc, null, "health score", "Edit").equals("Y")) {
+      int newHealthScore = readDinosaurIntField(sc, "health score (0-100)");
       dinosaur.setHealthScore(newHealthScore);
     }
     // change specific attributes based on dinosaur type
     switch (dinosaur) {
       case TerrestrialDinosaur terrestrialDinosaur -> {
         // change height
-        if (Util.readEditDinosaur(sc, null, "height", "Edit").equals("Y")) {
-          int newHeight = Util.readDinosaurIntField(sc, "height (in centimeters)");
+        if (readEditDinosaur(sc, null, "height", "Edit").equals("Y")) {
+          int newHeight = readDinosaurIntField(sc, "height (in centimeters)");
           terrestrialDinosaur.setHeight(newHeight);
         }
         // change speed
-        if (Util.readEditDinosaur(sc, null, "max running speed", "Edit").equals("Y")) {
-          int newSpeed = Util.readDinosaurIntField(sc, "max running speed (in Km/h)");
+        if (readEditDinosaur(sc, null, "max running speed", "Edit").equals("Y")) {
+          int newSpeed = readDinosaurIntField(sc, "max running speed (in Km/h)");
           terrestrialDinosaur.setMaxRunningSpeed(newSpeed);
         }
       }
       case AquaticDinosaur aquaticDinosaur -> {
         // change diving depth
-        if (Util.readEditDinosaur(sc, null, "max diving depth", "Edit").equals("Y")) {
-          int newDivingDepth = Util.readDinosaurIntField(sc, "max diving depth (in meters)");
+        if (readEditDinosaur(sc, null, "max diving depth", "Edit").equals("Y")) {
+          int newDivingDepth = readDinosaurIntField(sc, "max diving depth (in meters)");
           aquaticDinosaur.setMaxDivingDepth(newDivingDepth);
         }
         // change underwater speed
-        if (Util.readEditDinosaur(sc, null, "max underwater speed", "Edit").equals("Y")) {
-          int newUnderwaterSpeed = Util.readDinosaurIntField(sc, "max underwater speed (in Km/h)");
+        if (readEditDinosaur(sc, null, "max underwater speed", "Edit").equals("Y")) {
+          int newUnderwaterSpeed = readDinosaurIntField(sc, "max underwater speed (in Km/h)");
           aquaticDinosaur.setMaxUnderwaterSpeed(newUnderwaterSpeed);
         }
         // amphibious capability
-        if (Util.readEditDinosaur(sc, null, "amphibious capability", "Edit").equals("Y")) {
-          boolean isAmphibious = Util.readDinosaurAmphibiousCapability(sc);
+        if (readEditDinosaur(sc, null, "amphibious capability", "Edit").equals("Y")) {
+          boolean isAmphibious = readDinosaurAmphibiousCapability(sc);
           aquaticDinosaur.setAmphibious(isAmphibious);
         }
       }
       case FlyingDinosaur flyingDinosaur -> {
         // change wingspan
-        if (Util.readEditDinosaur(sc, null, "wingspan", "Edit").equals("Y")) {
-          int newWingspan = Util.readDinosaurIntField(sc, "wingspan (in centimeters)");
+        if (readEditDinosaur(sc, null, "wingspan", "Edit").equals("Y")) {
+          int newWingspan = readDinosaurIntField(sc, "wingspan (in centimeters)");
           flyingDinosaur.setWingSpan(newWingspan);
         }
         
         // change max altitude
-        if (Util.readEditDinosaur(sc, null, "max flying altitude", "Edit").equals("Y")) {
-          int newMaxAltitude = Util.readDinosaurIntField(sc, "max flying altitude (in meters)");
+        if (readEditDinosaur(sc, null, "max flying altitude", "Edit").equals("Y")) {
+          int newMaxAltitude = readDinosaurIntField(sc, "max flying altitude (in meters)");
           flyingDinosaur.setMaxAltitude(newMaxAltitude);
         }
         
         // change flying speed
-        if (Util.readEditDinosaur(sc, null, "max flying speed", "Edit").equals("Y")) {
-          int newFlyingSpeed = Util.readDinosaurIntField(sc, "max flying speed (in Km/h)");
+        if (readEditDinosaur(sc, null, "max flying speed", "Edit").equals("Y")) {
+          int newFlyingSpeed = readDinosaurIntField(sc, "max flying speed (in Km/h)");
           flyingDinosaur.setMaxFlightSpeed(newFlyingSpeed);
         }
       }
-      default -> System.out.println("Unknown dinosaur type. No specific attributes to edit");
+      default -> warningBriefNotification.accept("unknown dinosaur type. No specific attributes to edit.");
     }
   }
   
@@ -487,64 +473,60 @@ public class DinosaurController {
             Enter your choice:\t"""
         );
         int choice = sc.nextInt();
-        sc.nextLine(); // Consume the newline character after nextInt()
+        sc.nextLine();
         switch (choice) {
           case 1 -> {
-            String name = Util.readDinosaurName(sc);
+            String name = readDinosaurName(sc);
             Dinosaur foundDinosaur = dinosaurService.getDinosaur(name);
             if (foundDinosaur == null) {
-              System.out.printf("Dinosaur '%s' not found\n", name);
+              infoBriefNotification.accept("dinosaur '%s' not found.".formatted(name));
             } else {
               editDinosaurDetails(foundDinosaur);
             }
           }
           case 2 -> {
-            String name = Util.readDinosaurName(sc);
-            LocalDate birthDate = Util.readDinosaurBirthDate(sc);
-            DinosaurType type = Util.readDinosaurType(sc);
-            DinosaurSpecies species = Util.readDinosaurSpecies(sc);
-            DinosaurSize size = Util.readDinosaurSize(sc);
+            String name = readDinosaurName(sc);
+            LocalDate birthDate = readDinosaurBirthDate(sc);
+            DinosaurType type = readDinosaurType(sc);
+            DinosaurSpecies species = readDinosaurSpecies(sc);
+            DinosaurSize size = readDinosaurSize(sc);
             Dinosaur dinosaur = switch (species) {
               case TYRANNOSAURUS, TRICERATOPS, VELOCIRAPTOR, STEGOSAURUS, BRACHIOSAURUS,
                    SPINOSAURUS, PARASAUROLOPHUS, ANKYLOSAURUS -> {
-                int height = Util.readDinosaurIntField(sc, "height (in centimeters)");
-                int speed = Util.readDinosaurIntField(sc, "max running speed (in Km/h)");
+                int height = readDinosaurIntField(sc, "height (in centimeters)");
+                int speed = readDinosaurIntField(sc, "max running speed (in Km/h)");
                 yield new TerrestrialDinosaur(name, birthDate, type, species, size, height, speed);
               }
               case PLIOSAURS -> {
-                int divingDepth = Util.readDinosaurIntField(sc, "max diving depth (in meters)");
-                int underwaterSpeed = Util.readDinosaurIntField(sc, "max underwater speed (in Km/h)");
-                boolean isAmphibious = Util.readDinosaurAmphibiousCapability(sc);
+                int divingDepth = readDinosaurIntField(sc, "max diving depth (in meters)");
+                int underwaterSpeed = readDinosaurIntField(sc, "max underwater speed (in Km/h)");
+                boolean isAmphibious = readDinosaurAmphibiousCapability(sc);
                 yield new AquaticDinosaur(name, birthDate, type, species, size, divingDepth, underwaterSpeed, isAmphibious);
               }
               case PTEROSAUR -> {
-                int wingspan = Util.readDinosaurIntField(sc, "wingspan (in centimeters)");
-                int maxAltitude = Util.readDinosaurIntField(sc, "max altitude (in meters)");
-                int flyingSpeed = Util.readDinosaurIntField(sc, "max flying speed (in Km/h)");
+                int wingspan = readDinosaurIntField(sc, "wingspan (in centimeters)");
+                int maxAltitude = readDinosaurIntField(sc, "max altitude (in meters)");
+                int flyingSpeed = readDinosaurIntField(sc, "max flying speed (in Km/h)");
                 yield new FlyingDinosaur(name, birthDate, type, species, size, wingspan, maxAltitude, flyingSpeed);
               }
               default -> null;
             };
             Dinosaur foundDinosaur = dinosaurService.getDinosaur(dinosaur);
             if (foundDinosaur == null) {
-              System.out.println("Dinosaur not found");
+              infoBriefNotification.accept("dinosaur not found.");
             } else {
               editDinosaurDetails(foundDinosaur);
             }
           }
-          case 3 -> { }
-          default -> System.out.println("Invalid choice. Please try again");
+          case 3 -> System.out.println();
+          default -> invalidChoiceNotification.accept("");
         }
         if (choice > 0 && choice < 4) break;
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 3.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 3.");
+        sc.nextLine();
       } catch (InputException e) {
-        System.out.printf("""
-          Error while editing dinosaur: %s
-          Please try again or return to Dinosaur Menu...
-        """, e.getMessage()
-        );
+        invalidInputNotification.accept(e.getMessage() + "\n");
       }
     }
   }
@@ -558,12 +540,14 @@ public class DinosaurController {
    */
   private void removeDinosaurFromEnclosure(Enclosure enclosure, Dinosaur dinosaur) {
     if (enclosure == null) {
-      System.out.printf("The enclosure for dinosaur '%s' does not exist in the park\n", dinosaur);
+      infoBriefNotification.accept("the enclosure for dinosaur '%s' does not exist in the park".formatted(dinosaur));
     } else {
       if (enclosureService.removeDinosaurFromEnclosure(enclosure, dinosaur)) {
-        System.out.printf("Dinosaur '%s' removed from the enclosure '%s'\n", dinosaur, enclosure.getEnclosureType());
+        infoBriefNotification.accept(
+            "dinosaur '%s' removed from the enclosure '%s'".formatted(dinosaur, enclosure.getEnclosureType())
+        );
       } else {
-        System.out.printf("Dinosaur '%s' could not be removed from the enclosure\n", dinosaur);
+        infoBriefNotification.accept("dinosaur '%s' could not be removed from the enclosure".formatted(dinosaur));
       }
     }
   }
@@ -578,7 +562,7 @@ public class DinosaurController {
    */
   public void removeDinosaurFromEnclosure(Set<Enclosure> enclosures, Dinosaur dinosaur) {
     if (enclosures == null || enclosures.isEmpty()) {
-      System.out.println("The enclosure(s) do not exist in the park\n");
+      infoBriefNotification.accept("the enclosure(s) do not exist in the park.");
     } else {
       enclosures.forEach(e -> removeDinosaurFromEnclosure(e, dinosaur));
     }
@@ -593,16 +577,16 @@ public class DinosaurController {
    */
   private void removeDinosaur(Dinosaur dinosaur) {
     if (dinosaur == null) {
-      System.out.println("Dinosaur not found");
+      infoBriefNotification.accept("Dinosaur not found.");
       return;
     }
     // remove dinosaur from the set of dinosaurs
     if (dinosaurService.removeDinosaur(dinosaur)) {
-      System.out.println("Dinosaur removed");
+      infoBriefNotification.accept("dinosaur removed.");
       // remove dinosaur from the related enclosure
       Set<Enclosure> enclosures = enclosureService.getEnclosure(dinosaur);
       removeDinosaurFromEnclosure(enclosures, dinosaur);
-    } else System.out.printf("Dinosaur '%s' could not be removed\n", dinosaur);
+    } else infoBriefNotification.accept("dinosaur '%s' could not be removed.".formatted(dinosaur));
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -621,79 +605,74 @@ public class DinosaurController {
         sc.nextLine(); // Consume the newline character after nextInt()
         switch (choice) {
           case 1 -> {
-            String name = Util.readDinosaurName(sc);
+            String name = readDinosaurName(sc);
             removeDinosaur(dinosaurService.getDinosaur(name));
           }
           case 2 -> {
-            DinosaurType type = Util.readDinosaurType(sc);
+            DinosaurType type = readDinosaurType(sc);
             Set<Dinosaur> dinosaurs = dinosaurService.getDinosaurs(type);
             if (dinosaurs.isEmpty()) {
-              System.out.printf("No dinosaur(s) found for type '%s'\n", type);
+              infoBriefNotification.accept("no dinosaur(s) found for type '%s'.".formatted(type));
             } else {
-              dinosaurs.forEach(d -> removeDinosaur(d));
+              dinosaurs.forEach(this::removeDinosaur);
             }
           }
           case 3 -> {
-            DinosaurSpecies species = Util.readDinosaurSpecies(sc);
+            DinosaurSpecies species = readDinosaurSpecies(sc);
             Set<Dinosaur> dinosaurs = dinosaurService.getDinosaurs(species);
             if (dinosaurs.isEmpty()) {
-              System.out.printf("No dinosaur(s) found for species '%s'\n", species.name());
+              infoBriefNotification.accept("no dinosaur(s) found for species '%s'.".formatted(species.name()));
             } else {
-              dinosaurs.forEach(d -> removeDinosaur(d));
+              dinosaurs.forEach(this::removeDinosaur);
             }
           }
           case 4 -> {
-            DinosaurSize size = Util.readDinosaurSize(sc);
+            DinosaurSize size = readDinosaurSize(sc);
             Set<Dinosaur> dinosaurs = dinosaurService.getDinosaurs(size);
             if (dinosaurs.isEmpty()) {
-              System.out.printf("No dinosaur(s) found for size '%s'\n", size.name());
+              infoBriefNotification.accept("no dinosaur(s) found for size '%s'.".formatted(size.name()));
             } else {
-              dinosaurs.forEach(d -> removeDinosaur(d));
+              dinosaurs.forEach(this::removeDinosaur);
             }
           }
           case 5 -> {
-            String name = Util.readDinosaurName(sc);
-            LocalDate birthDate = Util.readDinosaurBirthDate(sc);
-            DinosaurType type = Util.readDinosaurType(sc);
-            DinosaurSpecies species = Util.readDinosaurSpecies(sc);
-            DinosaurSize size = Util.readDinosaurSize(sc);
+            String name = readDinosaurName(sc);
+            LocalDate birthDate = readDinosaurBirthDate(sc);
+            DinosaurType type = readDinosaurType(sc);
+            DinosaurSpecies species = readDinosaurSpecies(sc);
+            DinosaurSize size = readDinosaurSize(sc);
             Dinosaur dinosaur = switch (species) {
               case TYRANNOSAURUS, TRICERATOPS, VELOCIRAPTOR, STEGOSAURUS, BRACHIOSAURUS,
                    SPINOSAURUS, PARASAUROLOPHUS, ANKYLOSAURUS -> {
-                int height = Util.readDinosaurIntField(sc, "height (in centimeters)");
-                int speed = Util.readDinosaurIntField(sc, "max running speed (in Km/h)");
+                int height = readDinosaurIntField(sc, "height (in centimeters)");
+                int speed = readDinosaurIntField(sc, "max running speed (in Km/h)");
                 yield new TerrestrialDinosaur(name, birthDate, type, species, size, height, speed);
               }
               case PLIOSAURS -> {
-                int divingDepth = Util.readDinosaurIntField(sc, "max diving depth (in meters)");
-                int underwaterSpeed = Util.readDinosaurIntField(sc, "max underwater speed (in Km/h)");
-                boolean isAmphibious = Util.readDinosaurAmphibiousCapability(sc);
+                int divingDepth = readDinosaurIntField(sc, "max diving depth (in meters)");
+                int underwaterSpeed = readDinosaurIntField(sc, "max underwater speed (in Km/h)");
+                boolean isAmphibious = readDinosaurAmphibiousCapability(sc);
                 yield new AquaticDinosaur(name, birthDate, type, species, size, divingDepth, underwaterSpeed, isAmphibious);
               }
               case PTEROSAUR -> {
-                int wingspan = Util.readDinosaurIntField(sc, "wingspan (in centimeters)");
-                int maxAltitude = Util.readDinosaurIntField(sc, "max altitude (in meters)");
-                int flyingSpeed = Util.readDinosaurIntField(sc, "max flying speed (in Km/h)");
+                int wingspan = readDinosaurIntField(sc, "wingspan (in centimeters)");
+                int maxAltitude = readDinosaurIntField(sc, "max altitude (in meters)");
+                int flyingSpeed = readDinosaurIntField(sc, "max flying speed (in Km/h)");
                 yield new FlyingDinosaur(name, birthDate, type, species, size, wingspan, maxAltitude, flyingSpeed);
               }
               default -> null;
             };
             removeDinosaur(dinosaur);
           }
-          case 6 -> {
-          }
-          default -> System.out.println("Invalid choice. Please try again");
+          case 6 -> System.out.println();
+          default -> invalidChoiceNotification.accept("");
         }
         if (choice > 0 && choice < 7) break;
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 6.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 6.");
+        sc.nextLine();
       } catch (InputException e) {
-        System.out.printf("""
-          Error while removing dinosaur: %s
-          Please try again or return to Dinosaur Menu...
-        """, e.getMessage()
-        );
+        invalidInputBriefNotification.accept(e.getMessage() + "\n");
       }
     }
   }

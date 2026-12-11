@@ -8,6 +8,7 @@ import chapter14.project.exception.AppException;
 import chapter14.project.exception.InputException;
 import chapter14.project.service.EmployeeService;
 import chapter14.project.service.EnclosureService;
+import static chapter14.project.api.Util.*;
 
 import java.time.DayOfWeek;
 import java.time.LocalDate;
@@ -60,7 +61,7 @@ public class EmployeeController {
             Enter your choice:\t"""
         );
         int choice = sc.nextInt();
-        sc.nextLine(); // Consume the newline character after nextInt()
+        sc.nextLine();
         switch (choice) {
           case 1 -> printEmployees();
           case 2 -> addEmployee();
@@ -68,28 +69,19 @@ public class EmployeeController {
           case 4 -> editEmployee();
           case 5 -> removeEmployee();
           case 6 -> manageSchedule();
-          case 7 -> System.out.println("Returning to main menu...");
-          default -> System.out.println("Invalid choice. Please try again.");
-        }
-        if (choice == 7) {
-          System.out.println();
-          break;
+          case 7 -> {
+            System.out.println();
+            return;
+          }
+          default -> invalidChoiceNotification.accept("");
         }
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 7.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 7.");
+        sc.nextLine();
       } catch (InputException e) {
-        System.out.printf("""
-          Error: %s
-          Please try again or return to Main Menu...
-        """, e.getMessage()
-        );
+        invalidInputNotification.accept(e.getMessage() + "\n");
       } catch (AppException e) {
-        System.out.printf("""
-          Error while managing Employees: %s
-          Please try again or return to Main Menu...
-        """, e.getMessage()
-        );
+        errorNotification.accept("error while managing Employees: " + e.getMessage() + "\n");
       }
     }
   }
@@ -103,7 +95,7 @@ public class EmployeeController {
    */
   private void printEmployees(Collection<Employee> employees) {
     if (employees == null || employees.isEmpty()) {
-      System.out.println("No employees were added");
+      infoBriefNotification.accept("No employees were added");
       return;
     }
     employees.stream().filter(e -> e != null).forEach(System.out::println);
@@ -135,13 +127,13 @@ public class EmployeeController {
           case 4 -> printEmployees(sortEmployees(employeeService.getAllEmployees(), EmployeeComparator.BY_BIRTHDATE));
           case 5 -> printEmployees(sortEmployees(employeeService.getAllEmployees(), EmployeeComparator.BY_AGE));
           case 6 -> printEmployees(sortEmployees(employeeService.getAllEmployees(), EmployeeComparator.BY_JOB_TITLE));
-          case 7 -> System.out.println("Returning to Employee Menu...");
-          default -> System.out.println("Invalid choice. Please try again.");
+          case 7 -> System.out.println();
+          default -> invalidChoiceNotification.accept("");
         }
         if (choice > 0 && choice < 8) break;
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 7.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 7.");
+        sc.nextLine();
       }
     }
   }
@@ -155,27 +147,33 @@ public class EmployeeController {
    */
   private void addEmployee() throws InputException {
     // read name
-    String name = Util.readEmployeeName(sc);
-    LocalDate birthDate = Util.readEmployeeBirthDate(sc);
+    String name = readEmployeeName(sc);
+    LocalDate birthDate = readEmployeeBirthDate(sc);
     // read years of experience
-    int yearsOfExperience = Util.readEmployeeIntField(sc, "employee years of experience: ");
+    int yearsOfExperience = readEmployeeIntField(sc, "employee years of experience: ");
     // read job title
-    JobTitle jobTitle = Util.readEmployeeJobTitle(sc);
+    JobTitle jobTitle = readEmployeeJobTitle(sc);
     Employee employee = new Employee(name, jobTitle, yearsOfExperience, birthDate);
     
     // add employee to all the related enclosures
     Set<Enclosure> enclosures = enclosureService.getAllEnclosures();
     if (enclosures.isEmpty()) {
-      System.out.printf("No enclosures found for employee job title '%s'. Employee cannot be added\n", jobTitle);
+      infoBriefNotification.accept(
+          "no enclosures found for employee job title '%s'. Employee cannot be added.".formatted(jobTitle)
+      );
       return;
     }
     enclosures.stream()
         .filter(e -> e.getEnclosureType().getEmployeeJobTitles().contains(jobTitle))
         .forEach(e -> {
           if (e.addEmployee(employee)) {
-            System.out.printf("Employee '%s' added to enclosure '%s'\n", employee, e.getEnclosureType());
+            infoBriefNotification.accept(
+                "employee '%s' added to enclosure '%s'.".formatted(employee, e.getEnclosureType())
+            );
           } else {
-            System.out.printf("Employee '%s' could not be added to enclosure '%s'\n", employee, e.getEnclosureType());
+            infoBriefNotification.accept(
+                "employee '%s' could not be added to enclosure '%s'.".formatted(employee, e.getEnclosureType())
+            );
           }
         });
     employeeService.addEmployees(employee);
@@ -203,40 +201,34 @@ public class EmployeeController {
         sc.nextLine(); // Consume the newline character after nextInt()
         switch (choice) {
           case 1 -> {
-            String name = Util.readEmployeeName(sc);
+            String name = readEmployeeName(sc);
             Set<Employee> employees = employeeService.getEmployee(name);
-            if (employees.isEmpty()) System.out.printf("Employee '%s' not found!\n", name);
+            if (employees.isEmpty()) infoBriefNotification.accept("employee '%s' not found.".formatted(name));
             else printEmployees(employees);
           }
           case 2 -> {
-            JobTitle jobTitle = Util.readEmployeeJobTitle(sc);
+            JobTitle jobTitle = readEmployeeJobTitle(sc);
             Set<Employee> employees = employeeService.getEmployees(jobTitle);
-            if (employees.isEmpty()) System.out.printf("No employees(s) found for job title '%s'!\n", jobTitle);
+            if (employees.isEmpty()) infoBriefNotification.accept("no employees(s) found for job title '%s'.".formatted(jobTitle));
             else printEmployees(employees);
           }
           case 3 -> {
-            String name = Util.readEmployeeName(sc);
-            int yearsOfExperience = Util.readEmployeeIntField(sc, "employee years of experience: ");
-            JobTitle jobTitle = Util.readEmployeeJobTitle(sc);
+            String name = readEmployeeName(sc);
+            int yearsOfExperience = readEmployeeIntField(sc, "employee years of experience: ");
+            JobTitle jobTitle = readEmployeeJobTitle(sc);
             Employee employee = employeeService.getEmployee(name, jobTitle, yearsOfExperience);
-            if (employee == null) System.out.println("Employee not found");
-            else System.out.printf("Employee found: '%s'\n", employee);
+            if (employee == null) infoBriefNotification.accept("employee not found.");
+            else infoBriefNotification.accept("employee found: '%s'.".formatted(employee));
           }
-          case 4 -> {
-          }
-          default -> System.out.println("Invalid choice. Please try again.");
+          case 4 -> System.out.println();
+          default -> invalidChoiceNotification.accept("");
         }
         if (choice > 0 && choice < 5) break;
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 4.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 4.");
+        sc.nextLine();
       } catch (InputException e) {
-        System.out.printf("""
-          Error while searching for employee: %s
-          Please try again or return to Employee Menu...
-          
-        """, e.getMessage()
-        );
+        invalidInputNotification.accept(e.getMessage() + "\n");
       }
     }
   }
@@ -251,17 +243,17 @@ public class EmployeeController {
    */
   private void editEmployeeDetails(Employee employee) throws InputException {
     // change name
-    if (Util.readEditEmployee(sc, null, "name").equals("Y")) {
+    if (readEditEmployee(sc, null, "name").equals("Y")) {
       String newName = Util.readEmployeeName(sc);
       employee.setName(newName);
     }
     // change jobTitle
-    if (Util.readEditEmployee(sc, null, "job title").equals("Y")) {
+    if (readEditEmployee(sc, null, "job title").equals("Y")) {
       JobTitle newJobTitle = Util.readEmployeeJobTitle(sc);
       employee.setJobTitle(newJobTitle);
     }
     // change yearsOfExperience
-    if (Util.readEditEmployee(sc, null, "years of experience").equals("Y")) {
+    if (readEditEmployee(sc, null, "years of experience").equals("Y")) {
       int newYearsOfExperience = Util.readEmployeeIntField(sc, "employee years of experience: ");
       employee.setYearsOfExperience(newYearsOfExperience);
     }
@@ -288,38 +280,34 @@ public class EmployeeController {
         sc.nextLine(); // Consume the newline character after nextInt()
         switch (choice) {
           case 1 -> {
-            String name = Util.readEmployeeName(sc);
+            String name = readEmployeeName(sc);
             Set<Employee> employees = employeeService.getEmployee(name);
             if (!employees.isEmpty()) {
-              System.out.printf("'%d' employees found with name '%s'\n", employees.size(), name);
+              infoBriefNotification.accept("'%d' employees found with name '%s'.".formatted(employees.size(), name));
               for (Employee e : employees) {
-                if (Util.readEditEmployee(sc, e, null).equals("Y")) editEmployeeDetails(e);
+                if (readEditEmployee(sc, e, null).equals("Y")) editEmployeeDetails(e);
               }
-            } else System.out.printf("Employee with name '%s' not found\n", name);
+            } else infoBriefNotification.accept("employee with name '%s' not found.".formatted(name));
           }
           case 2 -> {
-            String name = Util.readEmployeeName(sc);
-            int yearsOfExperience = Util.readEmployeeIntField(sc, "employee years of experience: ");
-            JobTitle jobTitle = Util.readEmployeeJobTitle(sc);
+            String name = readEmployeeName(sc);
+            int yearsOfExperience = readEmployeeIntField(sc, "employee years of experience: ");
+            JobTitle jobTitle = readEmployeeJobTitle(sc);
             Employee employee = employeeService.getEmployee(name, jobTitle, yearsOfExperience);
             if (employee != null) {
               editEmployeeDetails(employee);
-            } else System.out.println("Employee not found");
+            } else infoBriefNotification.accept("employee not found.");
           }
           case 3 -> {
           }
-          default -> System.out.println("Invalid choice. Please try again.");
+          default -> invalidChoiceNotification.accept("");
         }
         if (choice > 0 && choice < 4) break;
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 3.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 3.");
+        sc.nextLine();
       } catch (InputException e) {
-        System.out.printf("""
-          Error while editing employee: %s
-          Please try again or return to Employee Menu...
-        """, e.getMessage()
-        );
+        invalidInputNotification.accept(e.getMessage() + "\n");
       }
     }
   }
@@ -334,12 +322,13 @@ public class EmployeeController {
    */
   private void removeEmployeeFromEnclosure(Enclosure enclosure, Employee employee) {
     if (enclosure == null) {
-      System.out.printf("The enclosure for employee '%s' does not exist in the park\n", employee.getName());
+      infoBriefNotification.accept("the enclosure for employee '%s' does not exist in the park.".formatted(employee.getName()));
     } else {
       if (enclosureService.removeEmployeeFromEnclosure(enclosure, employee)) {
-        System.out.printf("Employee '%s' removed from the enclosure '%s'\n", employee, enclosure.getEnclosureType());
+        infoBriefNotification.accept("employee '%s' removed from the enclosure '%s'.".formatted(employee, enclosure.getEnclosureType()));
       } else {
-        System.out.println("Employee could not be removed from the enclosure");
+        infoBriefNotification.accept("employee could not be removed from the enclosure.");
+
       }
     }
   }
@@ -354,7 +343,7 @@ public class EmployeeController {
    */
   public void removeEmployeeFromEnclosure(Set<Enclosure> enclosures, Employee employee) {
     if (enclosures == null || enclosures.isEmpty()) {
-      System.out.printf("The enclosure for employee '%s' does not exist in the park\n", employee.getName());
+      infoBriefNotification.accept("the enclosure for employee '%s' does not exist in the park.".formatted(employee.getName()));
     } else {
       enclosures.forEach(e -> removeEmployeeFromEnclosure(e, employee));
     }
@@ -382,18 +371,17 @@ public class EmployeeController {
    */
   private void removeEmployee(Employee employee) {
     if (employee == null) {
-      System.out.println("Employee not found");
+      infoBriefNotification.accept("employee not found.");
       return;
     }
     
     // remove employee from the list
     if (employeeService.removeEmployee(employee)) {
-      System.out.println("Employee removed");
+      infoBriefNotification.accept("employee removed.");
       // remove employee from the related enclosure
-      Set<Enclosure> enclosures = enclosureService.getEnclosure(employee);
-      removeEmployeeFromEnclosure(enclosures, employee);
+      removeEmployeeFromEnclosure(enclosureService.getEnclosure(employee), employee);
     }
-    else System.out.printf("Employee '%s' could not be removed\n", employee);
+    else infoBriefNotification.accept("employee '%s' could not be removed.".formatted(employee));
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -414,42 +402,42 @@ public class EmployeeController {
             Enter your choice:\t"""
         );
         int choice = sc.nextInt();
-        sc.nextLine(); // Consume the newline character after nextInt()
+        sc.nextLine();
         switch (choice) {
           case 1 -> {
-            String name = Util.readEmployeeName(sc);
+            String name = readEmployeeName(sc);
             Set<Employee> employees = employeeService.getEmployee(name);
-            employees.forEach(this::removeEmployee);
+            if (employees.isEmpty()) {
+              infoBriefNotification.accept("employee with name '%s' not found.".formatted(name));
+            } else {
+              employees.forEach(this::removeEmployee);
+            }
           }
           case 2 -> {
-            JobTitle jobTitle = Util.readEmployeeJobTitle(sc);
+            JobTitle jobTitle = readEmployeeJobTitle(sc);
             Set<Employee> employees = employeeService.getEmployees(jobTitle);
             if (employees.isEmpty()) {
-              System.out.printf("No employees(s) found for job title '%s'\n", jobTitle);
+              infoBriefNotification.accept("no employees(s) found for job title '%s'".formatted(jobTitle));
             } else {
               employees.forEach(this::removeEmployee);
             }
           }
           case 3 -> {
-            String name = Util.readEmployeeName(sc);
-            int yearsOfExperience = Util.readEmployeeIntField(sc, "employee years of experience: ");
-            JobTitle jobTitle = Util.readEmployeeJobTitle(sc);
+            String name = readEmployeeName(sc);
+            int yearsOfExperience = readEmployeeIntField(sc, "employee years of experience: ");
+            JobTitle jobTitle = readEmployeeJobTitle(sc);
             removeEmployee(name, jobTitle, yearsOfExperience);
           }
           case 4 -> {
           }
-          default -> System.out.println("Invalid choice. Please try again.");
+          default -> invalidChoiceNotification.accept("");
         }
         if (choice > 0 && choice < 5) break;
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 4.");
-        sc.nextLine(); // Consume the invalid input
+        invalidChoiceNotification.accept("select an integer number between 1 and 4.");
+        sc.nextLine();
       } catch (InputException e) {
-        System.out.printf("""
-          Error while removing employee: %s
-          Please try again or return to Employee Menu...
-        """, e.getMessage()
-        );
+        invalidInputNotification.accept(e.getMessage() + "\n");
       }
     }
   }
@@ -471,19 +459,19 @@ public class EmployeeController {
             Enter your choice:\t"""
         );
         int choice = sc.nextInt();
-        sc.nextLine(); // Consume the newline character after nextInt()
+        sc.nextLine();
         switch (choice) {
           case 1 -> printEmployeesSchedule();
           case 2 -> setEmployeesDaysOff();
-          default -> System.out.println("Invalid choice. Please try again.");
-        }
-        if (choice == 3) {
-          System.out.println();
-          break;
+          case 3 -> {
+            System.out.println();
+            return;
+          }
+          default -> invalidChoiceNotification.accept("");
         }
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 3.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 3.");
+        sc.nextLine();
       }
     }
   }
@@ -512,47 +500,43 @@ public class EmployeeController {
           switch (choice) {
             case 1 -> employeeService.printEmployeesWorkingSchedule(employeeService.getAllEmployees());
             case 2 -> {
-              String name = Util.readEmployeeName(sc);
+              String name = readEmployeeName(sc);
               Set<Employee> employees = employeeService.getEmployee(name);
               if (employees.isEmpty()) {
-                System.out.printf("Employee with name '%s' not found\n", name);
+                infoBriefNotification.accept("employee with name '%s' not found.".formatted(name));
               } else {
                 employeeService.printEmployeesWorkingSchedule(employees);
               }
             }
             case 3 -> {
-              JobTitle jobTitle = Util.readEmployeeJobTitle(sc);
+              JobTitle jobTitle = readEmployeeJobTitle(sc);
               Set<Employee> employees = employeeService.getEmployees(jobTitle);
               if (employees.isEmpty()) {
-                System.out.printf("No employees(s) found for job title '%s'!\n", jobTitle);
+                infoBriefNotification.accept("no employees(s) found for job title '%s'.".formatted(jobTitle));
               } else {
                 employeeService.printEmployeesWorkingSchedule(employees);
               }
             }
             case 4 -> {
-              String name = Util.readEmployeeName(sc);
-              int yearsOfExperience = Util.readEmployeeIntField(sc, "employee years of experience: ");
-              JobTitle jobTitle = Util.readEmployeeJobTitle(sc);
+              String name = readEmployeeName(sc);
+              int yearsOfExperience = readEmployeeIntField(sc, "employee years of experience: ");
+              JobTitle jobTitle = readEmployeeJobTitle(sc);
               Employee employee = employeeService.getEmployee(name, jobTitle, yearsOfExperience);
               if (employee == null) {
-                System.out.println("Employee not found");
+                infoBriefNotification.accept("employee not found.");
               } else {
                 employeeService.printEmployeeWorkingSchedule(employee);
               }
             }
-            case 5 -> {
-            }
-            default -> System.out.println("Invalid choice. Please try again.");
+            case 5 -> System.out.println();
+            default -> invalidChoiceNotification.accept("");
           }
           if (choice > 0 && choice < 6) break;
         } catch (InputMismatchException e) {
-          System.out.println("Invalid input. Please enter a number between 1 and 5.");
-          sc.nextLine(); // Consume the invalid input
+          invalidInputNotification.accept("select an integer number between 1 and 5.");
+          sc.nextLine();
         } catch (InputException e) {
-          System.out.printf("""
-            Error while printing employee's schedule: %s
-          """, e.getMessage()
-          );
+          invalidInputNotification.accept(e.getMessage() + "\n");
         }
       }
   }
@@ -590,42 +574,37 @@ public class EmployeeController {
             Enter your choice: \t"""
         );
         int choice = sc.nextInt();
-        sc.nextLine(); // Consume the newline character after nextInt()
+        sc.nextLine();
         switch (choice) {
           case 1 -> {
-            String name = Util.readEmployeeName(sc);
+            String name = readEmployeeName(sc);
             Set<Employee> employees = employeeService.getEmployee(name);
             if (employees.isEmpty()) {
-              System.out.printf("Employee with name '%s' not found\n", name);
+              infoBriefNotification.accept("employee with name '%s' not found.".formatted(name));
             } else {
-              System.out.printf("'%d' employees found with name '%s'\n", employees.size(), name);
+              infoBriefNotification.accept("'%d' employees found with name '%s'".formatted(employees.size(), name));
               for (Employee e : employees) {
-                if (Util.readEditEmployee(sc, e, "schedule").equals("Y")) setEmployeeDaysOff(e);
+                if (readEditEmployee(sc, e, "schedule").equals("Y")) setEmployeeDaysOff(e);
               }
             }
           }
           case 2 -> {
-            String name = Util.readEmployeeName(sc);
-            int yearsOfExperience = Util.readEmployeeIntField(sc, "employee years of experience: ");
-            JobTitle jobTitle = Util.readEmployeeJobTitle(sc);
+            String name = readEmployeeName(sc);
+            int yearsOfExperience = readEmployeeIntField(sc, "employee years of experience: ");
+            JobTitle jobTitle = readEmployeeJobTitle(sc);
             Employee employee = employeeService.getEmployee(name, jobTitle, yearsOfExperience);
-            if (employee == null) System.out.println("Employee not found");
+            if (employee == null) infoBriefNotification.accept("Employee not found.");
             else setEmployeeDaysOff(employee);
           }
-          case 3 -> {
-          }
-          default -> System.out.println("Invalid choice. Please try again.");
+          case 3 -> System.out.println();
+          default -> invalidChoiceNotification.accept("");
         }
         if (choice > 0 && choice < 4) break;
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 3.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 3.");
+        sc.nextLine();
       } catch (InputException e) {
-        System.out.printf("""
-          Error while setting employees days off: %s
-          Please try again or return to Employee Menu...
-        """, e.getMessage()
-        );
+        invalidInputNotification.accept(e.getMessage() + "\n");
       }
     }
   }

@@ -5,8 +5,13 @@ import chapter14.project.entity.vehicle.*;
 import chapter14.project.exception.AppException;
 import chapter14.project.exception.InputException;
 import chapter14.project.service.VehicleService;
+import com.sun.tools.javac.Main;
 
+import static chapter14.project.api.Util.*;
+
+import java.awt.*;
 import java.util.*;
+import java.util.List;
 
 /**
  * Controller class for managing vehicle-related operations.
@@ -49,7 +54,7 @@ public class VehicleController {
             Enter your choice:\t"""
         );
         int choice = sc.nextInt();
-        sc.nextLine(); // Consume the newline character after nextInt()
+        sc.nextLine();
         switch (choice) {
           case 1 -> printVehicles();
           case 2 -> addVehicle();
@@ -57,28 +62,18 @@ public class VehicleController {
           case 4 -> editVehicle();
           case 5 -> removeVehicle();
           case 6 -> {
-            System.out.printf("Returning to main menu...\n\n");
+            System.out.println("");
+            return;
           }
-          default -> System.out.println("Invalid choice. Please try again.");
-        }
-        if (choice == 6) {
-          break;
+          default -> invalidChoiceNotification.accept("");
         }
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 6.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 6.");
+        sc.nextLine();
       } catch (InputException e) {
-        System.out.printf("""
-          Error : %s
-          Please try again or return to Main Menu...
-        """, e.getMessage()
-        );
+        invalidInputNotification.accept(e.getMessage() + "\n");
       } catch (AppException e) {
-        System.out.printf("""
-          Error while managing vehicles: %s
-          Please try again or return to Main Menu...
-        """, e.getMessage()
-        );
+        errorNotification.accept("Error while managing vehicles: %s\n".formatted(e.getMessage()));
       }
     }
   }
@@ -92,7 +87,7 @@ public class VehicleController {
    */
   private void printVehicles(Collection<Vehicle> vehicles) {
     if (vehicles == null || vehicles.isEmpty()) {
-      System.out.println("No vehicles were added");
+      infoBriefNotification.accept("no vehicles were added.");
       return;
     }
     vehicles.stream().filter(v -> v != null).forEach(System.out::println);
@@ -124,7 +119,7 @@ public class VehicleController {
             Enter your choice:\t"""
         );
         int choice = sc.nextInt();
-        sc.nextLine(); // Consume the newline character after nextInt()
+        sc.nextLine();
         switch (choice) {
           case 1 -> printVehicles(vehicleService.getAllVehicles());
           case 2 -> printVehicles(sortVehicles(vehicleService.getAllVehicles(), null));
@@ -135,13 +130,13 @@ public class VehicleController {
           case 7 -> printVehicles(sortVehicles(vehicleService.getAllVehicles(), VehicleComparator.BY_NUMBER_OF_WHEELS));
           case 8 -> printVehicles(sortVehicles(vehicleService.getAllVehicles(), VehicleComparator.BY_NUMBER_OF_PASSENGERS));
           case 9 -> printVehicles(sortVehicles(vehicleService.getAllVehicles(), VehicleComparator.BY_MAX_SPEED));
-          case 10 ->  System.out.println("Returning to vehicles menu...");
-          default -> System.out.println("Invalid choice. Please try again.");
+          case 10 ->  System.out.println("");
+          default -> invalidChoiceNotification.accept("");
         };
         if (choice > 0 && choice < 11) break;
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 10.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 10.");
+        sc.nextLine();
       }
     }
   }
@@ -156,13 +151,13 @@ public class VehicleController {
    * @throws InputException if there is an error in user input while creating the vehicle.
    */
   private Vehicle createVehicle(VehicleType vehicleType) throws InputException {
-    String make = Util.readVehicleField(sc, "make");
-    String model = Util.readVehicleField(sc, "model");
-    int productionYear = Util.readVehicleIntField(sc, "production year");
-    String color = Util.readVehicleField(sc, "color");
-    int numberOfWheels = Util.readVehicleIntField(sc, "number of wheels");
-    int numberOfPassengers = Util.readVehicleIntField(sc, "number of passengers");
-    double maxSpeed = Util.readVehicleDoubleField(sc, "max speed");
+    String make = readVehicleField(sc, "make");
+    String model = readVehicleField(sc, "model");
+    int productionYear = readVehicleIntField(sc, "production year");
+    String color = readVehicleField(sc, "color");
+    int numberOfWheels = readVehicleIntField(sc, "number of wheels");
+    int numberOfPassengers = readVehicleIntField(sc, "number of passengers");
+    double maxSpeed = readVehicleDoubleField(sc, "max speed");
     
     return switch (vehicleType) {
       case CAR -> new Car(make, model, productionYear, color, numberOfPassengers, maxSpeed);
@@ -181,7 +176,7 @@ public class VehicleController {
         );
       }
       default -> {
-        System.out.println("Invalid vehicle type. Please try again");
+        infoBriefNotification.accept("invalid vehicle type. Please try again.");
         yield null;
       }
     };
@@ -200,7 +195,7 @@ public class VehicleController {
     if (vehicle != null) {
       vehicleService.addVehicles(vehicle);
     } else {
-      System.out.println("Vehicle creation failed");
+      infoBriefNotification.accept("vehicle creation failed.");
     }
   }
   
@@ -222,40 +217,36 @@ public class VehicleController {
             Enter your choice:\t"""
         );
         int choice = sc.nextInt();
-        sc.nextLine(); // Consume the newline character after nextInt()
+        sc.nextLine();
         switch (choice) {
           case 1 -> {
             String make = Util.readVehicleField(sc, "make");
             Set<Vehicle> vehicles = vehicleService.getVehicle(make);
-            if (vehicles.isEmpty()) System.out.printf("No vehicles found with make '%s'\n", make);
+            if (vehicles.isEmpty()) infoBriefNotification.accept("no vehicles found with make '%s'".formatted(make));
             else printVehicles(vehicles);
           }
           case 2 -> {
             VehicleType vehicleType = Util.readVehicleType(sc);
             Set<Vehicle> vehicles = vehicleService.getVehicle(vehicleType);
-            if (vehicles.isEmpty()) System.out.printf("No vehicles found of type '%s'\n", vehicleType.name());
+            if (vehicles.isEmpty()) infoBriefNotification.accept("no vehicles found of type '%s'".formatted(vehicleType.name()));
             else printVehicles(vehicles);
           }
           case 3 -> {
             VehicleType vehicleType = Util.readVehicleType(sc);
             Vehicle vehicle = vehicleService.getVehicle(createVehicle(vehicleType));
-            if (vehicle == null) System.out.println("Vehicle not found");
-            else System.out.printf("Vehicle found: '%s'\n", vehicle);
+            if (vehicle == null) infoBriefNotification.accept("vehicle not found.");
+            else infoBriefNotification.accept("vehicle found: '%s'".formatted(vehicle));
           }
           case 4 -> {
           }
-          default -> System.out.println("Invalid choice. Please try again.");
+          default -> invalidChoiceNotification.accept("");
         }
         if (choice >= 1 && choice <= 4) break;
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 4.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 4.");
+        sc.nextLine();
       } catch (InputException e) {
-        System.out.printf("""
-          Error while searching for vehicles: %s
-          Please try again or return to Vehicles Menu...
-        """, e.getMessage()
-        );
+        invalidInputNotification.accept(e.getMessage() + "\n");
       }
     }
   }
@@ -269,27 +260,27 @@ public class VehicleController {
    */
   private void editVehicleDetails(Vehicle vehicle) throws InputException {
     // change make
-    if (Util.readEditVehicle(sc, null, "make").equals("Y")) {
+    if (readEditVehicle(sc, null, "make").equals("Y")) {
       String newMake = Util.readVehicleField(sc, "make");
       vehicle.setMake(newMake);
     }
     // change model
-    if (Util.readEditVehicle(sc, null, "model").equals("Y")) {
+    if (readEditVehicle(sc, null, "model").equals("Y")) {
       String newModel = Util.readVehicleField(sc, "model");
       vehicle.setModel(newModel);
     }
     // change production year
-    if (Util.readEditVehicle(sc, null, "production year").equals("Y")) {
+    if (readEditVehicle(sc, null, "production year").equals("Y")) {
       int newProductionYear = Util.readVehicleIntField(sc, "production year");
       vehicle.setProductionYear(newProductionYear);
     }
     // change color
-    if (Util.readEditVehicle(sc, null, "color").equals("Y")) {
+    if (readEditVehicle(sc, null, "color").equals("Y")) {
       String newColor = Util.readVehicleField(sc, "color");
       vehicle.setColor(newColor);
     }
     // change number of wheels
-    if (Util.readEditVehicle(sc, null, "number of wheels").equals("Y)")) {
+    if (readEditVehicle(sc, null, "number of wheels").equals("Y)")) {
       int newNumberOfWheels = Util.readVehicleIntField(sc, "number of wheels");
       vehicle.setNumberOfWheels(newNumberOfWheels);
     }
@@ -299,31 +290,31 @@ public class VehicleController {
       vehicle.setNumberOfPassengers(newNumberOfPassengers);
     }
     // change max speed
-    if (Util.readEditVehicle(sc, null, "max speed").equals("Y")) {
+    if (readEditVehicle(sc, null, "max speed").equals("Y")) {
       double newMaxSpeed = Util.readVehicleDoubleField(sc, "max speed");
       vehicle.setMaxSpeed(newMaxSpeed);
     }
     switch (vehicle.getVehicleType()) {
       case TRUCK -> {
         // change load capacity
-        if (Util.readEditVehicle(sc, null, "load capacity").equals("Y")) {
+        if (readEditVehicle(sc, null, "load capacity").equals("Y")) {
           int newLoadCapacity = Util.readVehicleIntField(sc, "load capacity");
           ((Truck) vehicle).setMaxLoadCapacity(newLoadCapacity);
         }
       }
       case HELICOPTER -> {
         // change flight range
-        if (Util.readEditVehicle(sc, null, "flight range").equals("Y")) {
+        if (readEditVehicle(sc, null, "flight range").equals("Y")) {
           int newFlightRange = Util.readVehicleIntField(sc, "flight range");
           ((Helicopter) vehicle).setFlightRange(newFlightRange);
         }
         // change max altitude
-        if (Util.readEditVehicle(sc, null, "max altitude").equals("Y")) {
+        if (readEditVehicle(sc, null, "max altitude").equals("Y")) {
           int newMaxAltitude = Util.readVehicleIntField(sc, "max altitude");
           ((Helicopter) vehicle).setMaxAltitude(newMaxAltitude);
         }
         // change load capacity
-        if (Util.readEditVehicle(sc, null, "load capacity").equals("Y")) {
+        if (readEditVehicle(sc, null, "load capacity").equals("Y")) {
           int newLoadCapacity = Util.readVehicleIntField(sc, "load capacity");
           ((Helicopter) vehicle).setMaxLoadCapacity(newLoadCapacity);
         }
@@ -353,61 +344,56 @@ public class VehicleController {
             Enter your choice:\t"""
         );
         int choice = sc.nextInt();
-        sc.nextLine(); // Consume the newline character after nextInt()
+        sc.nextLine();
         switch (choice) {
           case 1 -> {
-            String make = Util.readVehicleField(sc, "make");
+            String make = readVehicleField(sc, "make");
             Set<Vehicle> vehicles = vehicleService.getVehicle(make);
-            if (vehicles.isEmpty()) System.out.printf("No vehicles found with make '%s'\n", make);
+            if (vehicles.isEmpty()) infoBriefNotification.accept("no vehicles found with make '%s.'".formatted(make));
             else {
-              System.out.printf("'%d' vehicles found with make '%s'\n", vehicles.size(), make);
+              infoBriefNotification.accept("'%d' vehicles found with make '%s'.".formatted(vehicles.size(), make));
               for (Vehicle v : vehicles) {
                 if (Util.readEditVehicle(sc, v, null).equals("Y")) {
                   editVehicleDetails(v);
-                  System.out.printf("Vehicle updated: '%s'\n", v);
+                  infoBriefNotification.accept("vehicle updated: '%s'.".formatted(v));
                 }
               }
             }
           }
           case 2 -> {
-            VehicleType vehicleType = Util.readVehicleType(sc);
+            VehicleType vehicleType = readVehicleType(sc);
             Set<Vehicle> vehicles = vehicleService.getVehicle(vehicleType);
-            if (vehicles.isEmpty()) System.out.printf("No vehicles found of type '%s'\n", vehicleType.name());
+            if (vehicles.isEmpty()) infoBriefNotification.accept("no vehicles found of type '%s'".formatted(vehicleType.name()));
             else {
-              System.out.printf("'%d' vehicles found with type '%s'\n", vehicles.size(), vehicleType.name());
+              infoBriefNotification.accept("'%d' vehicles found with type '%s'.".formatted(vehicles.size(), vehicleType.name()));
               for (Vehicle v : vehicles) {
-                if (Util.readEditVehicle(sc, v, null).equals("Y")) {
+                if (readEditVehicle(sc, v, null).equals("Y")) {
                   editVehicleDetails(v);
-                  System.out.printf("Vehicle updated: '%s'\n", v);
+                  infoBriefNotification.accept("vehicle updated: '%s'.".formatted(v));
                 }
               }
             }
           }
           case 3 -> {
-            VehicleType vehicleType = Util.readVehicleType(sc);
+            VehicleType vehicleType = readVehicleType(sc);
             Vehicle vehicle = vehicleService.getVehicle(createVehicle(vehicleType));
-            if (vehicle == null) System.out.println("Vehicle not found");
+            if (vehicle == null) infoBriefNotification.accept("vehicle not found.");
             else {
-              if (Util.readEditVehicle(sc, vehicle, null).equals("Y")) {
+              if (readEditVehicle(sc, vehicle, null).equals("Y")) {
                 editVehicleDetails(vehicle);
-                System.out.printf("Vehicle updated: '%s'\n", vehicle);
+                infoBriefNotification.accept("vehicle updated: '%s'.".formatted(vehicle));
               }
             }
           }
-          case 4 -> {
-          }
-          default -> System.out.println("Invalid choice. Please try again.");
+          case 4 -> System.out.println();
+          default -> invalidChoiceNotification.accept("");
         }
         if (choice >= 1 && choice <= 4) break;
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 4.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 4.");
+        sc.nextLine();
       } catch (InputException e) {
-        System.out.printf("""
-          Error while editing vehicles: %s
-          Please try again or return to Vehicles Menu...
-        """, e.getMessage()
-        );
+        invalidInputNotification.accept(e.getMessage() + "\n");
       }
     }
   }
@@ -421,14 +407,14 @@ public class VehicleController {
    */
   private void removeVehicle(Vehicle vehicle) {
     if (vehicle == null) {
-      System.out.println("Vehicle not found");
+      infoBriefNotification.accept("Vehicle not found");
       return;
     }
     
     if (vehicleService.removeVehicle(vehicle)) {
-      System.out.printf("Vehicle removed: '%s'\n", vehicle);
+      infoBriefNotification.accept("Vehicle removed: '%s'".formatted(vehicle));
     } else {
-      System.out.printf("Vehicle '%s' could not be removed", vehicle);
+      infoBriefNotification.accept("vehicle '%s' could not be removed".formatted(vehicle));
     }
   }
   
@@ -451,12 +437,12 @@ public class VehicleController {
             Enter your choice:\t"""
         );
         int choice = sc.nextInt();
-        sc.nextLine(); // Consume the newline character after nextInt()
+        sc.nextLine();
         switch (choice) {
           case 1 -> {
-            String make = Util.readVehicleField(sc, "make");
+            String make = readVehicleField(sc, "make");
             Set<Vehicle> vehicles = vehicleService.getVehicle(make);
-            if (vehicles.isEmpty()) System.out.printf("No vehicles found with make '%s'\n", make);
+            if (vehicles.isEmpty()) infoBriefNotification.accept("no vehicles found with make '%s'.".formatted(make));
             else {
               for (Vehicle v : vehicles) {
                 removeVehicle(v);
@@ -464,9 +450,9 @@ public class VehicleController {
             }
           }
           case 2 -> {
-            VehicleType vehicleType = Util.readVehicleType(sc);
+            VehicleType vehicleType = readVehicleType(sc);
             Set<Vehicle> vehicles = vehicleService.getVehicle(vehicleType);
-            if (vehicles.isEmpty()) System.out.printf("No vehicles found of type '%s'\n", vehicleType.name());
+            if (vehicles.isEmpty()) infoBriefNotification.accept("no vehicles found of type '%s'.".formatted(vehicleType.name()));
             else {
               for (Vehicle v : vehicles) {
                 removeVehicle(v);
@@ -474,25 +460,21 @@ public class VehicleController {
             }
           }
           case 3 -> {
-            VehicleType vehicleType = Util.readVehicleType(sc);
+            VehicleType vehicleType = readVehicleType(sc);
             Vehicle vehicle = vehicleService.getVehicle(createVehicle(vehicleType));
-            if (vehicle == null) System.out.println("Vehicle not found");
+            if (vehicle == null) infoBriefNotification.accept("vehicle not found");
             else removeVehicle(vehicle);
           }
           case 4 -> {
           }
-          default -> System.out.println("Invalid choice. Please try again.");
+          default -> invalidChoiceNotification.accept("");
         }
         if (choice >= 1 && choice <= 4) break;
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 4.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 4.");
+        sc.nextLine();
       } catch (InputException e) {
-        System.out.printf("""
-          Error while removing vehicles: %s
-          Please try again or return to Vehicles Menu...
-        """, e.getMessage()
-        );
+        invalidInputNotification.accept(e.getMessage() + "\n");
       }
     }
   }

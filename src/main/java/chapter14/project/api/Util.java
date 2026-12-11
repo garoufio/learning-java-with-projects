@@ -5,6 +5,7 @@ import chapter14.project.entity.employee.Employee;
 import chapter14.project.entity.employee.JobTitle;
 import chapter14.project.entity.enclosure.*;
 import chapter14.project.entity.event.EventType;
+import chapter14.project.entity.park.ParkNotification;
 import chapter14.project.entity.ticket.TicketType;
 import chapter14.project.entity.ticket.Visitor;
 import chapter14.project.entity.vehicle.Vehicle;
@@ -19,6 +20,7 @@ import java.util.InputMismatchException;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 /**
  * Utility class for common operations and input handling related to dinosaurs, employees, enclosures, events, tickets, 
@@ -40,6 +42,31 @@ public class Util {
   public static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("EEEE dd MMMM yyyy");
   public static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
   public static final DateTimeFormatter PARSING_DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+  
+  public static final Consumer<String> errorBriefNotification =
+      s -> sendNotification(ParkNotification.ERROR, s, false);
+  public static final Consumer<String> errorNotification =
+      s -> sendNotification(ParkNotification.ERROR, s, true);
+  public static final Consumer<String> attentionBriefNotification =
+      s -> sendNotification(ParkNotification.ATTENTION, s, false);
+  public static final Consumer<String> attentionNotification =
+      s -> sendNotification(ParkNotification.ATTENTION, s, true);
+  public static final Consumer<String> warningBriefNotification =
+      s -> sendNotification(ParkNotification.WARNING, s, false);
+  public static final Consumer<String> warningNotification =
+      s -> sendNotification(ParkNotification.WARNING, s, true);
+  public static final Consumer<String> infoBriefNotification =
+      s -> sendNotification(ParkNotification.INFO, s, false);
+  public static final Consumer<String> infoNotification =
+      s -> sendNotification(ParkNotification.INFO, s, true);
+  public static final Consumer<String> invalidInputBriefNotification =
+      s -> sendNotification(ParkNotification.INVALID_INPUT, s, false);
+  public static final Consumer<String> invalidInputNotification =
+      s -> sendNotification(ParkNotification.INVALID_INPUT, s, true);
+  public static final Consumer<String> invalidChoiceBriefNotification =
+      s -> sendNotification(ParkNotification.INVALID_CHOICE, s, false);
+  public static final Consumer<String> invalidChoiceNotification =
+      s -> sendNotification(ParkNotification.INVALID_CHOICE, s, true);
   
   //-------------------------------------------------------------------------------------------------------------------
   // Dinosaurs
@@ -1149,6 +1176,21 @@ public class Util {
     } catch (NoSuchElementException | IllegalStateException e) {
       throw new AppException("Critical error occurred in 'readActivityDuration': " + e.getMessage());
     }
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Sends a notification with the specified message and notification details. The notification is printed to the
+   * console.
+   * @param notification the notification details, see {@link ParkNotification}, including level and description.
+   * @param message the message to be sent in the notification.
+   * @param printDescription a boolean indicating whether to print the notification description along with the message.
+   */
+  public static void sendNotification(ParkNotification notification, String message, boolean printDescription) {
+    System.out.println(
+        notification.getLevel() + message + (printDescription ? " " + notification.getDescription() : "")
+    );
   }
   
   //-------------------------------------------------------------------------------------------------------------------

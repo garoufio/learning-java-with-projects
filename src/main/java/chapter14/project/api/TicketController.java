@@ -4,6 +4,7 @@ import chapter14.project.entity.ticket.*;
 import chapter14.project.exception.AppException;
 import chapter14.project.exception.InputException;
 import chapter14.project.service.TicketService;
+import static chapter14.project.api.Util.*;
 
 import java.time.LocalDate;
 import java.util.*;
@@ -48,34 +49,25 @@ public class TicketController {
             Enter your choice:\t"""
         );
         int choice = sc.nextInt();
-        sc.nextLine(); // Consume the newline character after nextInt()
+        sc.nextLine();
         switch (choice) {
           case 1 -> printTickets(ticketService.getAllTickets());
           case 2 -> addTicket();
           case 3 -> findTicket();
           case 4 -> removeTicket();
-          case 5 -> System.out.println("Returning to main menu...");
-          default -> System.out.println("Invalid choice. Please try again.");
-        }
-        if (choice == 5) {
-          System.out.println();
-          break;
+          case 5 -> {
+            System.out.println();
+            return;
+          }
+          default -> invalidChoiceNotification.accept("");
         }
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a valid number between 1 and 5.");
-        sc.nextLine(); // Clear the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 5.");
+        sc.nextLine();
       } catch (InputException e) {
-        System.out.printf("""
-          Error while managing tickets: %s
-          Please try again or return to Main Menu...
-        """, e.getMessage()
-        );
+        invalidInputNotification.accept(e.getMessage() + "\n");
       } catch (AppException e) {
-        System.out.printf("""
-          Error while managing managing tickets: %s
-          Please try again or return to the Main Menu...
-        """, e.getMessage()
-        );
+        errorNotification.accept("error while managing managing tickets: " + e.getMessage() + "\n");
       }
     }
   }
@@ -90,7 +82,7 @@ public class TicketController {
    */
   private void printTickets(Collection<Ticket> tickets) {
     if (tickets == null || tickets.isEmpty()) {
-      System.out.println("No Tickets were added!");
+      infoBriefNotification.accept("no Tickets were added.");
       return;
     }
     tickets.stream().filter(t -> t != null).forEach(System.out::println);
@@ -106,11 +98,11 @@ public class TicketController {
    */
   private void addTicket() throws InputException {
     // read visitor's firstname, lastname and phone number
-    Visitor visitor = Util.readVisitor(sc);
+    Visitor visitor = readVisitor(sc);
     // read ticket type
-    TicketType ticketType = Util.readTicketType(sc);
+    TicketType ticketType = readTicketType(sc);
     // read date
-    LocalDate date = Util.readTicketDate(sc);
+    LocalDate date = readTicketDate(sc);
     switch (ticketType) {
       case SEASON_3, SEASON_6, SEASON_8, SEASON_12 ->
           ticketService.addTickets(new SeasonTicket(ticketType, visitor, date));
@@ -161,65 +153,62 @@ public class TicketController {
       try {
         printTicketSubMenuOptions("Find");
         int choice = sc.nextInt();
-        sc.nextLine(); // Consume the newline character after nextInt()
+        sc.nextLine();
         switch (choice) {
           case 1 -> {
-            UUID id = Util.readTicketUUID(sc);
+            UUID id = readTicketUUID(sc);
             sc.nextLine();
             Ticket ticket = ticketService.getTicket(id);
-            if (ticket == null) System.out.printf("Ticket with ID '%s' not found\n", id);
-            else System.out.printf("Ticket found: '%s'\n", ticket);
+            if (ticket == null) infoBriefNotification.accept("Ticket with ID '%s' not found".formatted(id));
+            else infoBriefNotification.accept("ticket found: '%s'".formatted(ticket));
           }
           case 2 -> {
-            String firstname = Util.readVisitorField(sc, "firstname");
-            String lastname = Util.readVisitorField(sc, "lastname");
+            String firstname = readVisitorField(sc, "firstname");
+            String lastname = readVisitorField(sc, "lastname");
             Set<Ticket> tickets = ticketService.getTickets(firstname, lastname);
-            if (tickets.isEmpty()) System.out.printf(
-                "No ticket(s) found for visitor '%s'\n",
-                firstname + " " + lastname
-            );
+            if (tickets.isEmpty()) infoBriefNotification.accept(
+                "No ticket(s) found for visitor '%s'.".formatted(firstname + " " + lastname));
             else printTickets(tickets);
           }
           case 3 -> {
-            String phone = Util.readVisitorField(sc, "phone number");
+            String phone = readVisitorField(sc, "phone number");
             Set<Ticket> tickets = ticketService.getTickets(phone);
-            if (tickets.isEmpty()) System.out.printf("No ticket(s) found for phone number '%s'\n", phone);
+            if (tickets.isEmpty()) {
+              infoBriefNotification.accept("no ticket(s) found for phone number '%s'.".formatted(phone));
+            }
             else printTickets(tickets);
           }
           case 4 -> {
-            LocalDate date = Util.readTicketDate(sc);
+            LocalDate date = readTicketDate(sc);
             Set<Ticket> tickets = ticketService.getTickets(date);
-            if (tickets.isEmpty()) System.out.printf("No ticket(s) found on '%s'\n", date.toString());
+            if (tickets.isEmpty()) infoBriefNotification.accept("no ticket(s) found on '%s'.".formatted(date.toString()));
             else printTickets(tickets);
           }
           case 5 -> {
-            TicketType ticketType = Util.readTicketType(sc);
+            TicketType ticketType = readTicketType(sc);
             Set<Ticket> tickets = ticketService.getTickets(ticketType);
-            if (tickets.isEmpty()) System.out.printf("No ticket(s) found for ticket type '%s'\n", ticketType.name());
+            if (tickets.isEmpty()) {
+              infoBriefNotification.accept("no ticket(s) found for ticket type '%s'.".formatted(ticketType.name()));
+            }
             else printTickets(tickets);
           }
           case 6 -> {
-            Visitor visitor = Util.readVisitor(sc);
-            TicketType ticketType = Util.readTicketType(sc);
-            LocalDate date = Util.readTicketDate(sc);
+            Visitor visitor = readVisitor(sc);
+            TicketType ticketType = readTicketType(sc);
+            LocalDate date = readTicketDate(sc);
             Ticket ticket = ticketService.getTicket(new Ticket(ticketType, visitor, date));
-            if (ticket == null) System.out.println("No ticket found");
-            else System.out.println("Ticket found: " + ticket);
+            if (ticket == null) infoBriefNotification.accept("no ticket found.");
+            else infoBriefNotification.accept("Ticket found: " + ticket);
           }
-          case 7 -> {
-          }
-          default -> System.out.println("Invalid choice. Please try again");
+          case 7 -> System.out.println();
+          default -> invalidChoiceNotification.accept("");
         }
         if (choice > 0 && choice < 8) break;
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a valid number between 1 and 7.");
-        sc.nextLine(); // Clear the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 7.");
+        sc.nextLine();
       } catch (InputException e) {
-        System.out.printf("""
-          Error while finding tickets: %s
-          Please try again or return to Ticket Menu...
-        """, e.getMessage()
-        );
+        invalidInputNotification.accept(e.getMessage() + "\n");
       }
     }
   }
@@ -237,61 +226,56 @@ public class TicketController {
       try {
         printTicketSubMenuOptions("Remove");
         int choice = sc.nextInt();
-        sc.nextLine(); // Consume the newline character after nextInt()
+        sc.nextLine();
         switch (choice) {
           case 1 -> {
-            UUID id = Util.readTicketUUID(sc);
+            UUID id = readTicketUUID(sc);
             Ticket ticket = ticketService.getTicket(id);
-            if (ticketService.removeTicket(ticket)) System.out.println("Ticket removed");
-            else System.out.println("Ticket not found");
+            if (ticketService.removeTicket(ticket)) infoBriefNotification.accept("ticket removed.");
+            else infoBriefNotification.accept("ticket not found.");
           }
           case 2 -> {
-            String firstname = Util.readVisitorField(sc, "firstname");
-            String lastname = Util.readVisitorField(sc, "lastname");
+            String firstname = readVisitorField(sc, "firstname");
+            String lastname = readVisitorField(sc, "lastname");
             Visitor visitor = new Visitor(firstname, lastname, "");
-            if (ticketService.removeTicket(visitor)) System.out.println("Ticket(s) removed");
-            else System.out.printf("Ticket not found for  visitor '%s'\n", visitor);
+            if (ticketService.removeTicket(visitor)) infoBriefNotification.accept("ticket(s) removed.");
+            else infoBriefNotification.accept("ticket not found for  visitor '%s'".formatted(visitor));
           }
           case 3 -> {
-            String phone = Util.readVisitorField(sc, "phone number");
+            String phone = readVisitorField(sc, "phone number");
             Set<Ticket> tickets = ticketService.getTickets(phone);
-            if (ticketService.removeTicket(tickets)) System.out.println("Ticket(s) removed");
-            else System.out.printf("No ticket(s) found for phone number '%s'\n", phone);
+            if (ticketService.removeTicket(tickets)) infoBriefNotification.accept("ticket(s) removed.");
+            else infoBriefNotification.accept("no ticket(s) found for phone number '%s'".formatted(phone));
           }
           case 4 -> {
-            LocalDate date = Util.readTicketDate(sc);
+            LocalDate date = readTicketDate(sc);
             Set<Ticket> tickets = ticketService.getTickets(date);
-            if (ticketService.removeTicket(tickets)) System.out.println("Ticket(s) removed");
-            else System.out.printf("No ticket(s) found on '%s'\n", date.toString());
+            if (ticketService.removeTicket(tickets)) infoBriefNotification.accept("ticket(s) removed.");
+            else infoBriefNotification.accept("no ticket(s) found on '%s'".formatted(date.toString()));
           }
           case 5 -> {
-            TicketType ticketType = Util.readTicketType(sc);
+            TicketType ticketType = readTicketType(sc);
             Set<Ticket> tickets = ticketService.getTickets(ticketType);
-            if (ticketService.removeTicket(tickets)) System.out.println("Ticket(s) removed");
-            else System.out.printf("No ticket(s) found for ticket type '%s'\n", ticketType.name());
+            if (ticketService.removeTicket(tickets)) infoBriefNotification.accept("ticket(s) removed.");
+            else infoBriefNotification.accept("no ticket(s) found for ticket type '%s'".formatted(ticketType.name()));
           }
           case 6 -> {
-            Visitor visitor = Util.readVisitor(sc);
-            TicketType ticketType = Util.readTicketType(sc);
-            LocalDate date = Util.readTicketDate(sc);
+            Visitor visitor = readVisitor(sc);
+            TicketType ticketType = readTicketType(sc);
+            LocalDate date = readTicketDate(sc);
             Ticket ticket = ticketService.getTicket(new Ticket(ticketType, visitor, date));
-            if (ticketService.removeTicket(ticket)) System.out.println("Ticket removed");
-            else System.out.println("No ticket found\n");
+            if (ticketService.removeTicket(ticket)) infoBriefNotification.accept("ticket removed.");
+            else infoBriefNotification.accept("no ticket found");
           }
-          case 7 -> {
-          }
-          default -> System.out.println("Invalid choice. Please try again.");
+          case 7 -> System.out.printf("");
+          default -> invalidChoiceNotification.accept("");
         }
         if (choice > 0 && choice < 8) break;
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 7.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 7.");
+        sc.nextLine();
       } catch (InputException e) {
-        System.out.printf("""
-          Error while removing tickets: %s
-          Please try again or return to Ticket Menu...
-        """, e.getMessage()
-        );
+        invalidInputNotification.accept(e.getMessage() + "\n");
       }
     }
   }

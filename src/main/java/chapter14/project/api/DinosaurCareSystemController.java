@@ -3,11 +3,10 @@ package chapter14.project.api;
 import chapter14.project.entity.activity.Activity;
 import chapter14.project.entity.dinosaur.Dinosaur;
 import chapter14.project.entity.enclosure.Enclosure;
-import chapter14.project.entity.park.DinosaurCareSystem;
-import chapter14.project.entity.park.ParkNotification;
 import chapter14.project.exception.AppException;
 import chapter14.project.exception.InputException;
 import chapter14.project.service.DinosaurCareSystemService;
+import static chapter14.project.api.Util.*;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -55,7 +54,7 @@ public class DinosaurCareSystemController {
             4. Return to Main Menu
             Enter your choice:\t""");
         int choice = sc.nextInt();
-        sc.nextLine(); // Consume the newline character after nextInt()
+        sc.nextLine();
         switch (choice) {
           case 1 -> manageDinosaursHealth();
           case 2 -> manageEnclosuresSecurity();
@@ -64,17 +63,13 @@ public class DinosaurCareSystemController {
             System.out.println();
             return;
           }
-          default -> System.out.println("Invalid choice. Please try again.");
+          default -> invalidChoiceNotification.accept("");
         }
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 4.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 4.");
+        sc.nextLine();
       } catch (AppException e) {
-        System.out.printf("""
-          Error while managing Dinosaur Care System: %s
-          Please try again or return to the Main Menu...
-        """, e.getMessage()
-        );
+        errorNotification.accept("error while managing Dinosaur Care System: " + e.getMessage() + "\n");
       }
     }
   }
@@ -97,19 +92,17 @@ public class DinosaurCareSystemController {
             4. Return to Main Menu
             Enter your choice:\t""");
         int choice = sc.nextInt();
-        sc.nextLine(); // Consume the newline character after nextInt()
+        sc.nextLine();
         switch (choice) {
           case 1 -> dinosaurCareSystemService.checkDinosaursHealth();
           case 2 -> {
             Set<Dinosaur> illDinosaurs = dinosaurCareSystemService.getIllDinosaurs();
             if (illDinosaurs.isEmpty()) {
-              System.out.println("All dinosaurs are healthy in the Dinosaur Care System.");
+              infoBriefNotification.accept("all dinosaurs are healthy in the Dinosaur Care System.");
             } else {
-              illDinosaurs.forEach(d -> DinosaurCareSystem.sendNotification(
-                  ParkNotification.WARNING,
-                  d.getName() + " is ill with health score = " + d.getHealthScore() + ". ",
-                  true
-              ));
+              illDinosaurs.forEach(d ->
+                  warningNotification.accept(d.getName() + " is ill with health score = " + d.getHealthScore() + ". ")
+              );
             }
           }
           case 3 -> healthBoosting();
@@ -117,11 +110,11 @@ public class DinosaurCareSystemController {
             System.out.println();
             return;
           }
-          default -> System.out.println("Invalid choice. Please try again.");
+          default -> invalidChoiceNotification.accept("");
         }
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 4.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 4.");
+        sc.nextLine();
       }
     }
   }
@@ -143,13 +136,13 @@ public class DinosaurCareSystemController {
             3. Return to Main Menu
             Enter your choice:\t""");
         int choice = sc.nextInt();
-        sc.nextLine(); // Consume the newline character after nextInt()
+        sc.nextLine();
         switch (choice) {
           case 1 -> boostDinosaursHealth(dinosaurCareSystemService.getDinosaurs());
           case 2 -> {
             Set<Dinosaur> selectedDinosaurs = selectDinosaur();
             if (selectedDinosaurs.isEmpty()) {
-              System.out.println("No dinosaurs were selected for health boosting.");
+              infoBriefNotification.accept("no dinosaurs were selected for health boosting.");
               return;
             }
             boostDinosaursHealth(selectedDinosaurs);
@@ -158,17 +151,13 @@ public class DinosaurCareSystemController {
             System.out.println();
             return;
           }
-          default -> System.out.println("Invalid choice. Please try again.");
+          default -> invalidChoiceNotification.accept("");
         }
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 3.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 3.");
+        sc.nextLine();
       } catch (InputException e) {
-        System.out.printf("""
-              Error while boosting dinosaurs' health: %s
-              Please try again or return to Main Menu...
-            """, e.getMessage()
-        );
+        invalidInputNotification.accept(e.getMessage() + "\n");
       }
     }
   }
@@ -182,15 +171,16 @@ public class DinosaurCareSystemController {
   private void boostDinosaursHealth(Set<Dinosaur> dinosaurs) {
     for (;;) {
       try {
-        int boostAmount = Util.readDinosaurIntField(sc, "health boosting amount");
+        int boostAmount = readDinosaurIntField(sc, "health boosting amount");
         if (boostAmount < 0) {
-          System.out.println("Health boosting amount must be a positive integer. Please try again.");
+          warningBriefNotification.accept("health boosting amount must be a positive integer. Please try again.");
           continue;
         }
         dinosaurCareSystemService.boostDinosaursHealth(dinosaurs, boostAmount);
+        break;
       } catch (InputException e) {
-        System.out.println("Invalid input. Please enter a valid number for health boosting.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("cannot process boost amount: " + e.getMessage() + "\n");
+        sc.nextLine();
       }
     }
   }
@@ -219,14 +209,14 @@ public class DinosaurCareSystemController {
           case 2 -> {
             Set<Enclosure> breachedEnclosures = dinosaurCareSystemService.getBreachedEnclosures();
             if (breachedEnclosures.isEmpty()) {
-              System.out.println("All enclosures are secure in the Dinosaur Care System.");
+              infoBriefNotification.accept("all enclosures are secure in the Dinosaur Care System.");
             } else {
-              breachedEnclosures.forEach(e -> DinosaurCareSystem.sendNotification(
-                  ParkNotification.WARNING,
-                  "Enclosure of type '" + e.getEnclosureType() + "' is breached with security level = " +
-                      e.getSecurityLevel() + ". ",
-                  true
-              ));
+              breachedEnclosures.forEach(e ->
+                  warningNotification.accept(
+                      "enclosure of type '%s' is breached with security level = %d."
+                          .formatted(e.getEnclosureType(), e.getSecurityLevel())
+                )
+              );
             }
           }
           case 3 -> boostEnclosuresSecurity();
@@ -234,10 +224,10 @@ public class DinosaurCareSystemController {
             System.out.println();
             return;
           }
-          default -> System.out.println("Invalid choice. Please try again.");
+          default -> invalidChoiceNotification.accept("");
         }
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 4.");
+        invalidInputNotification.accept("select an integer number between 1 and 4.");
         sc.nextLine();
       }
     }
@@ -251,14 +241,14 @@ public class DinosaurCareSystemController {
   private void boostEnclosuresSecurity() {
     for (;;) {
       try {
-        int boostAmount = Util.readEnclosureIntField(sc, "security boosting amount");
+        int boostAmount = readEnclosureIntField(sc, "security boosting amount");
         if (boostAmount < 0) {
-          System.out.println("Security boosting amount must be a positive integer. Please try again.");
+          invalidInputNotification.accept("security boosting amount must be a positive integer.");
           continue;
         }
         dinosaurCareSystemService.boostEnclosuresSecurity(dinosaurCareSystemService.getEnclosures(), boostAmount);
       } catch (InputException e) {
-        System.out.println("Invalid input. Please enter a valid number for security boosting.");
+        invalidInputNotification.accept("cannot process security boosting amount: " + e.getMessage() + "\n");
         sc.nextLine();
       }
     }
@@ -282,7 +272,7 @@ public class DinosaurCareSystemController {
             4. Return to Dinosaur Care System Menu
             Enter your choice:\t""");
         int choice = sc.nextInt();
-        sc.nextLine(); // Consume the newline character after nextInt()
+        sc.nextLine();
         switch (choice) {
           case 1 -> printActivities();
           case 2 -> addActivity();
@@ -291,17 +281,13 @@ public class DinosaurCareSystemController {
             System.out.println();
             return;
           }
-          default -> System.out.println("Invalid choice. Please try again.");
+          default -> invalidChoiceNotification.accept("");
         }
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 4.");
-        sc.nextLine(); // Consume the invalid input
+        invalidInputNotification.accept("select an integer number between 1 and 4.");
+        sc.nextLine();
       } catch (InputException e) {
-        System.out.printf("""
-          Error while adding/removing activities: %s
-          Please try again or return to Dinosaur Care System Menu...
-        """, e.getMessage()
-        );
+        invalidInputNotification.accept(e.getMessage() + "\n");
       }
     }
   }
@@ -314,11 +300,11 @@ public class DinosaurCareSystemController {
   private void printActivities() {
     Set<Activity> activities = dinosaurCareSystemService.getActivities();
     if (activities.isEmpty()) {
-      System.out.println("No activities are scheduled in the Dinosaur Care System.");
+      infoBriefNotification.accept("no activities are scheduled in the Dinosaur Care System.");
       return;
     }
     System.out.println("Activities Schedule:");
-    activities.forEach(System.out::println);
+    activities.forEach(a -> infoBriefNotification.accept(a.toString()));
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -329,23 +315,25 @@ public class DinosaurCareSystemController {
    */
   private void addActivity() throws InputException {
     if (dinosaurCareSystemService.getDinosaurs().isEmpty()) {
-      System.out.println("No dinosaurs are available in the Dinosaur Care System and no activities can be added.");
+      infoBriefNotification.accept(
+          "no dinosaurs are available in the Dinosaur Care System and no activities can be added."
+      );
       return;
     }
     // name
-    String name = Util.readActivityField(sc, "name");
+    String name = readActivityField(sc, "name");
     // description
-    String description = Util.readActivityField(sc, "description");
+    String description = readActivityField(sc, "description");
     // tms
-    LocalDateTime tms = Util.readActivityTms(sc);
+    LocalDateTime tms = readActivityTms(sc);
     // duration
-    Duration duration = Util.readActivityDuration(sc);
+    Duration duration = readActivityDuration(sc);
     // select dinosaur from list of dinosaurs
     Set<Dinosaur> dinosaur = selectDinosaur();
     
     Activity activity = new Activity(name, description, dinosaur, tms, duration);
     if (dinosaurCareSystemService.activityExists(activity)) {
-      System.out.println("Activity already exists in the Dinosaur Care System.");
+      warningBriefNotification.accept("activity already exists in the Dinosaur Care System.");
       return;
     }
     dinosaurCareSystemService.logActivity(activity);
@@ -358,15 +346,19 @@ public class DinosaurCareSystemController {
    * @throws InputException if there is an error in user input while removing the activity.
 -   */
   private void removeActivity() throws InputException {
-    String name = Util.readActivityField(sc, "name");
+    String name = readActivityField(sc, "name");
     
     dinosaurCareSystemService.getActivities()
         .forEach(a -> {
           if (a != null && a.getName().equals(name)) {
             if (dinosaurCareSystemService.removeActivity(a)) {
-              System.out.printf("Activity '%s' was removed from the Dinosaur Care System\n", a.getName());
+              infoBriefNotification.accept(
+                  "activity '" + a.getName() + "' was removed from the Dinosaur Care System."
+              );
             } else {
-              System.out.printf("Activity '%s' was not removed from the Dinosaur Care System.\n", a.getName());
+              warningBriefNotification.accept(
+                  "activity '" + a.getName() + "' was not removed from the Dinosaur Care System."
+              );
             }
           }
         });
@@ -402,9 +394,9 @@ public class DinosaurCareSystemController {
       
       try {
         choice = sc.nextInt();
-        sc.nextLine(); // Consume the newline character after nextInt()
+        sc.nextLine();
       } catch (InputMismatchException e) {
-        sc.nextLine(); // Consume the invalid input
+        sc.nextLine();
         throw new InputException("Invalid number while selecting dinosaur(s).");
       }
       if (choice > 0 && choice < index[0]) {
@@ -413,7 +405,7 @@ public class DinosaurCareSystemController {
         selectedDinosaurs.addAll(dinosaurCareSystemService.getDinosaurs());
         break;
       } else {
-        System.out.println("Invalid choice. Please try again.");
+        invalidChoiceNotification.accept("");
       }
     }
     return selectedDinosaurs;

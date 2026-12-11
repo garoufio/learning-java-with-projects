@@ -4,12 +4,13 @@ import chapter14.project.entity.activity.Activity;
 import chapter14.project.entity.dinosaur.Dinosaur;
 import chapter14.project.entity.enclosure.Enclosure;
 import chapter14.project.entity.park.DinosaurCareSystem;
-import chapter14.project.entity.park.ParkNotification;
 import chapter14.project.exception.DinosaurIllException;
 import chapter14.project.exception.EnclosureBreachException;
+import static chapter14.project.api.Util.*;
 
 import java.util.Arrays;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * The DinosaurCareSystemService class provides a service layer for managing the DinosaurCareSystem. It offers methods
@@ -44,10 +45,10 @@ public class DinosaurCareSystemService {
    */
   public void addDinosaurs(Dinosaur... dinosaurs) {
     if (dinosaurs == null || dinosaurs.length == 0) {
-      System.out.println("No dinosaurs were added into the Dinosaur Care System");
+      infoBriefNotification.accept("No dinosaurs were added into the Dinosaur Care System.");
       return;
     }
-    Arrays.stream(dinosaurs).filter(d -> d != null).forEach(d -> dinosaurCareSystem.addDinosaur(d));
+    Arrays.stream(dinosaurs).filter(d -> d != null).forEach(dinosaurCareSystem::addDinosaur);
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -59,7 +60,7 @@ public class DinosaurCareSystemService {
    */
   public void addDinosaurs(Set<Dinosaur> dinosaurs) {
     if (dinosaurs == null || dinosaurs.isEmpty()) {
-      System.out.println("No dinosaurs were added into the Dinosaur Care System");
+      infoBriefNotification.accept("No dinosaurs were added into the Dinosaur Care System.");
       return;
     }
     dinosaurs.stream().filter(d -> d != null).forEach(dinosaurCareSystem::addDinosaur);
@@ -74,7 +75,7 @@ public class DinosaurCareSystemService {
    */
   public void removeDinosaur(Dinosaur dinosaur) {
     if (dinosaur == null) {
-      System.out.println("No dinosaur was removed from the Dinosaur Care System");
+      infoBriefNotification.accept("No dinosaur was removed from the Dinosaur Care System.");
       return;
     }
     dinosaurCareSystem.removeDinosaur(dinosaur);
@@ -94,22 +95,6 @@ public class DinosaurCareSystemService {
   //-------------------------------------------------------------------------------------------------------------------
   
   /**
-   * Prints the details of the provided set of dinosaurs. If the set is null or empty, it prints a message indicating
-   * that there are no dinosaurs in the collection.
-   * @param dinosaurs the set of dinosaurs to be printed.
-   * @see Dinosaur
-   */
-  public void printDinosaurs(Set<Dinosaur> dinosaurs) {
-    if (dinosaurs == null || dinosaurs.isEmpty()) {
-      System.out.println("No dinosaurs exist in the collection.");
-      return;
-    }
-    dinosaurs.forEach(System.out::println);
-  }
-  
-  //-------------------------------------------------------------------------------------------------------------------
-  
-  /**
    * Checks the health of all dinosaurs in the DinosaurCareSystem. If any dinosaur is found to be ill (health score
    * below the defined threshold), it throws a DinosaurIllException with a message indicating the number of ill
    * dinosaurs. If all dinosaurs are healthy, it prints a message indicating that all dinosaurs are healthy.
@@ -119,9 +104,8 @@ public class DinosaurCareSystemService {
   public void checkDinosaursHealth() {
     try {
       dinosaurCareSystem.checkDinosaursHealth();
-      System.out.println("All dinosaurs are healthy");
     } catch (DinosaurIllException e) {
-      DinosaurCareSystem.sendNotification(ParkNotification.WARNING, e.getMessage(), true);
+      attentionNotification.accept(e.getMessage());
     }
   }
   
@@ -133,7 +117,10 @@ public class DinosaurCareSystemService {
    * @return a set of ill dinosaurs.
    */
   public Set<Dinosaur> getIllDinosaurs() {
-    return dinosaurCareSystem.getIllDinosaurs();
+    return getDinosaurs()
+        .stream()
+        .filter(d -> d != null && d.getHealthScore() < DinosaurCareSystem.DINOSAUR_HEALTH_THRESHOLD)
+        .collect(Collectors.toSet());
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -148,9 +135,8 @@ public class DinosaurCareSystemService {
   public void checkEnclosuresSecurity() {
     try {
       dinosaurCareSystem.checkEnclosuresSecurity();
-      System.out.println("All enclosures are safe");
     } catch (EnclosureBreachException e) {
-      DinosaurCareSystem.sendNotification(ParkNotification.ATTENTION, e.getMessage(), true);
+      attentionNotification.accept(e.getMessage());
     }
   }
   
@@ -173,7 +159,10 @@ public class DinosaurCareSystemService {
    * @return a set of breached enclosures.
    */
   public Set<Enclosure> getBreachedEnclosures() {
-    return dinosaurCareSystem.getBreachedEnclosures();
+    return getEnclosures()
+        .stream()
+        .filter(e -> e != null && e.getSecurityLevel() < DinosaurCareSystem.ENCLOSURE_SECURITY_THRESHOLD)
+        .collect(Collectors.toSet());
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -200,7 +189,7 @@ public class DinosaurCareSystemService {
    */
   public void removeEnclosure(Enclosure enclosure) {
     if (enclosure == null) {
-      System.out.println("No enclosure was removed from the Dinosaur Care System");
+      infoBriefNotification.accept("No enclosure was removed from the Dinosaur Care System.");
       return;
     }
     dinosaurCareSystem.removeEnclosure(enclosure);
@@ -215,7 +204,7 @@ public class DinosaurCareSystemService {
    */
   public void logActivity(Activity activity) {
     if (activity == null) {
-      System.out.println("No activity was logged into the Dinosaur Care System");
+      infoBriefNotification.accept("No activity was logged into the Dinosaur Care System.");
       return;
     }
     dinosaurCareSystem.logActivity(activity);
@@ -269,7 +258,7 @@ public class DinosaurCareSystemService {
    */
   public void boostDinosaursHealth(Set<Dinosaur> dinosaurs, int boostAmount) {
     if (dinosaurs == null || dinosaurs.isEmpty()) {
-      System.out.println("No dinosaurs were provided for health boosting.");
+      infoBriefNotification.accept("No dinosaurs were provided for health boosting.");
       return;
     }
     dinosaurs.forEach(d -> d.boostHealthScore(boostAmount));
@@ -285,7 +274,7 @@ public class DinosaurCareSystemService {
    */
   public void boostEnclosuresSecurity(Set<Enclosure> enclosures, int boostAmount) {
     if (enclosures == null || enclosures.isEmpty()) {
-      System.out.println("No enclosures were provided for security boosting.");
+      infoBriefNotification.accept("No enclosures were provided for security boosting.");
       return;
     }
     enclosures.forEach(e -> e.boostSecurityLevel(boostAmount));
