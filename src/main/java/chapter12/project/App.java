@@ -65,8 +65,6 @@ public class App {
     }
     
     park = new Park();
-    // TODO: create Activities
-    // TODO: use InputException handling
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -382,39 +380,6 @@ public class App {
   public void checkParkStatus() {
     if (park.getParkStatus()) System.out.println("The Park is open until " + Park.CLOSING_HOUR.format(Util.TIME_FORMAT));
     else System.out.println("The Park will welcome its guests tomorrow from " + Park.OPENING_HOUR.format(Util.TIME_FORMAT));
-    System.out.println();
-  }
-  
-  //-------------------------------------------------------------------------------------------------------------------
-  
-  private void parkManagement() {
-    for (;;) {
-      System.out.println("Park Management Menu:");
-      System.out.println("1. Dinosaur Healthcare Check");
-      System.out.println("2. Enclosure Security Check");
-      System.out.println("3. Back to Main Menu");
-      System.out.print("Enter your choice: ");
-      int choice = sc.nextInt();
-      switch (choice) {
-        case 1 -> {
-//          try {
-//            dinosaurCareSystem.checkDinosaursHealth();
-//          } catch (DinosaurIllException e) {
-//            System.out.println("ATTENTION: " + e.getMessage());
-//          }
-        }
-        case 2 -> {
-//          try {
-//            dinosaurCareSystem.checkEnclosuresSecurity();
-//          } catch (EnclosureBreachException e) {
-//            System.out.println("ATTENTION: " + e.getMessage());
-//          }
-        }
-        case 3 -> { }
-        default -> System.out.println("Invalid choice. Please try again.");
-      }
-      if (choice >= 1 && choice <= 3) break;
-    }
     System.out.println();
   }
   

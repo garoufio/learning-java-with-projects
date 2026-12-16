@@ -90,7 +90,7 @@ public class DinosaurController {
       } catch (InputException e) {
         invalidInputNotification.accept(e.getMessage() + "\n");
       } catch (AppException e) {
-        errorNotification.accept("error while managing dinosaurs: " + e.getMessage() + "\n");
+        errorNotification.accept("while managing dinosaurs: " + e.getMessage() + "\n");
       }
     }
   }

@@ -19,6 +19,7 @@ import java.time.format.DateTimeParseException;
 import java.util.InputMismatchException;
 import java.util.NoSuchElementException;
 import java.util.Scanner;
+import java.util.Arrays;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -94,13 +95,14 @@ public class Util {
         answer = sc.next();
         sc.nextLine();
       } catch (NoSuchElementException | IllegalStateException e) {
+        sc.nextLine();
         throw new AppException("Critical error occurred in 'readEditDinosaur':" + e.getMessage());
       }
       
       if (answer.equalsIgnoreCase("Y") || answer.equalsIgnoreCase("N")) {
         return answer.toUpperCase();
       }
-      System.out.println("Invalid choice. Please try again");
+      invalidChoiceBriefNotification.accept("select Y or N. Please try again");
     }
 }
   
@@ -117,6 +119,7 @@ public class Util {
       System.out.print("Enter dinosaur name: ");
       return sc.nextLine();
     } catch (NoSuchElementException | IllegalStateException e) {
+      sc.nextLine();
       throw new AppException("Critical error occurred in 'readDinosaurName':" + e.getMessage());
     }
   }
@@ -137,8 +140,10 @@ public class Util {
       sc.nextLine();
       return birthDate;
     } catch (DateTimeParseException e) {
+      sc.nextLine();
       throw new InputException("Cannot read 'birthdate': " + e.getMessage());
     } catch (NoSuchElementException | IllegalArgumentException e) {
+      sc.nextLine();
       throw new AppException("Critical error occurred in 'readDinosaurBirthDate':" + e.getMessage());
     }
   }
@@ -161,8 +166,10 @@ public class Util {
       sc.nextLine();
       return value;
     } catch (InputMismatchException e) {
+      sc.nextLine();
       throw new InputException("Cannot read '" + field + "': " + e.getMessage());
     }  catch (NoSuchElementException | IllegalStateException e) {
+      sc.nextLine();
       throw new AppException("Critical error occurred in 'readDinosaurIntField':" + e.getMessage());
     }
   }
@@ -184,8 +191,10 @@ public class Util {
       sc.nextLine();
       return amphibious;
     } catch (InputMismatchException e) {
+      sc.nextLine();
       throw new AppException("Cannot read 'amphibious capability': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
+      sc.nextLine();
       throw new AppException("Critical error occurred in 'readDinosaurAmphibiousCapability':" + e.getMessage());
     }
   }
@@ -204,18 +213,19 @@ public class Util {
     DinosaurType type;
     do {
       System.out.println("Select the dinosaur type: ");
-      int count = 1;
-      for (DinosaurType t : DinosaurType.values()) {
-        System.out.printf("%d. %s\n", count++, t.name());
-      }
+      int[] count = { 1 };
+      Arrays.stream(DinosaurType.values()).forEach(d -> System.out.printf("%d. %s\n", count[0]++, d.name()));
+
       System.out.print("Enter your choice: ");
       int choice;
       try {
         choice = sc.nextInt();
         sc.nextLine();
       } catch (InputMismatchException e) {
+        sc.nextLine();
         throw new InputException("Cannot read 'dinosaur type': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
+        sc.nextLine();
         throw new AppException("Critical error occurred in 'readDinosaurType':" + e.getMessage());
       }
       type = switch (choice) {
@@ -223,7 +233,7 @@ public class Util {
         case 2 -> DinosaurType.HERBIVORE;
         case 3 -> DinosaurType.OMNIVORE;
         default -> {
-          System.out.println("Invalid choice for Dinosaur type. Please try again.");
+          invalidChoiceNotification.accept("");
           yield null;
         }
       };
@@ -246,18 +256,19 @@ public class Util {
     DinosaurSpecies species;
     do {
       System.out.println("Select the dinosaur species: ");
-      int count = 1;
-      for (DinosaurSpecies s : DinosaurSpecies.values()) {
-        System.out.printf("%d. %s\n", count++, s.name());
-      }
+      int[] count = { 1 };
+      Arrays.stream(DinosaurSpecies.values()).forEach(s -> System.out.printf("%d. %s\n", count[0]++, s.name()));
+
       System.out.print("Enter your choice: ");
       int choice;
       try {
         choice = sc.nextInt();
         sc.nextLine();
       } catch (InputMismatchException e) {
+        sc.nextLine();
         throw new InputException("Cannot read 'dinosaur species': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
+        sc.nextLine();
         throw new AppException("Critical error occurred in 'readDinosaurSpecies':" + e.getMessage());
       }
       species = switch (choice) {
@@ -272,7 +283,7 @@ public class Util {
         case 9 -> DinosaurSpecies.PTEROSAUR;
         case 10 -> DinosaurSpecies.PLIOSAURS;
         default -> {
-          System.out.println("Invalid choice. Please try again.");
+          invalidChoiceNotification.accept("");
           yield null;
         }
       };
@@ -295,18 +306,19 @@ public class Util {
     DinosaurSize size;
     do {
       System.out.println("Select the dinosaur size: ");
-      int count = 1;
-      for (DinosaurSize s : DinosaurSize.values()) {
-        System.out.printf("%d. %s\n", count++, s.name());
-      }
+      int[] count = { 1 }; 
+      Arrays.stream(DinosaurSize.values()).forEach(s -> System.out.printf("%d. %s\n", count[0]++, s.name()));
+
       System.out.print("Enter your choice: ");
       int choice;
       try {
         choice = sc.nextInt();
         sc.nextLine();
       } catch (InputMismatchException e) {
+        sc.nextLine();
         throw new InputException("Cannot read 'dinosaur size': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
+        sc.nextLine();
         throw new AppException("Critical error occurred in 'readDinosaurSize':" + e.getMessage());
       }
       size = switch (choice) {
@@ -314,7 +326,7 @@ public class Util {
         case 2 -> DinosaurSize.MEDIUM;
         case 3 -> DinosaurSize.BIG;
         default -> {
-          System.out.println("Invalid choice. Please try again.");
+          invalidChoiceNotification.accept("");
           yield null;
         }
       };
@@ -340,6 +352,7 @@ public class Util {
       System.out.printf("Enter visitor's %s: ", field);
       return sc.nextLine();
     } catch (NoSuchElementException | IllegalStateException e) {
+      sc.nextLine();
       throw new AppException("Critical error occurred in 'readVisitorField':" + e.getMessage());
     }
   }
@@ -375,18 +388,19 @@ public class Util {
     TicketType ticketType;
     do {
       System.out.println("Select the ticket type: ");
-      int count = 1;
-      for (TicketType t : TicketType.values()) {
-        System.out.printf("%d. %s\n", count++, t.name());
-      }
+      int[] count = { 1 };
+      Arrays.stream(TicketType.values()).forEach(t -> System.out.printf("%d. %s\n", count[0]++, t.name()));
+
       System.out.print("Enter your choice: ");
       int choice;
       try {
         choice = sc.nextInt();
         sc.nextLine();
       } catch (InputMismatchException e) {
+        sc.nextLine();
         throw new InputException("Cannot read 'ticket type': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
+        sc.nextLine();
         throw new InputException("Critical error occurred in 'readTicketType':" + e.getMessage());
       }
       ticketType = switch (choice) {
@@ -404,7 +418,7 @@ public class Util {
         case 12 -> TicketType.SEASON_8;
         case 13 -> TicketType.SEASON_12;
         default -> {
-          System.out.println("Invalid choice for ticket type. Please try again.");
+          invalidChoiceNotification.accept("");
           yield null;
         }
       };
@@ -423,29 +437,29 @@ public class Util {
    * @throws InputException if an error occurs while reading or parsing user input.
    * @throws AppException if a critical and unrecoverable error occurs while reading user input.
    */
-  protected static LocalDate readTicketDate(Scanner sc) throws InputException, AppException {
-    String answer;
-    
+  protected static LocalDate readTicketDate(Scanner sc) throws InputException, AppException {    
     for (;;) {
       try {
         System.out.print("Ticket for today (Y/N)? ");
-        answer = sc.next();
+        String answer = sc.next();
         sc.nextLine();
+
+        if (answer.equalsIgnoreCase("Y")) {
+          return LocalDate.now();
+        } else if (answer.equalsIgnoreCase("N")) {
+          System.out.print("Please enter a date: ");
+          LocalDate date = LocalDate.parse(sc.next());
+          sc.nextLine();
+          return date;
+        }
+        invalidChoiceBriefNotification.accept("select Y or N. Please try again.");
       } catch (DateTimeParseException e) {
+        sc.nextLine();
         throw new InputException("Cannot read 'ticket date': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
-        throw new AppException("Critical error occurred in 'readTicketDate':" + e.getMessage());
-      }
-      
-      if (answer.equalsIgnoreCase("Y")) {
-        return LocalDate.now();
-      } else if (answer.equalsIgnoreCase("N")) {
-        System.out.print("Please enter a date: ");
-        LocalDate date = LocalDate.parse(sc.next());
         sc.nextLine();
-        return date;
-      }
-      System.out.println("Invalid choice. Please try again.");
+        throw new AppException("Critical error occurred in 'readTicketDate':" + e.getMessage());
+      } 
     }
   }
   
@@ -465,8 +479,10 @@ public class Util {
       sc.nextLine();
       return UUID.fromString(ticketID);
     } catch (IllegalArgumentException e) {
+      sc.nextLine();
       throw new InputException("Cannot read 'ticketID': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
+      sc.nextLine();
       throw new AppException("Critical error in 'readTicketUUID': " + e.getMessage());
     }
   }
@@ -480,12 +496,10 @@ public class Util {
    * @throws AppException if a critical and unrecoverable error occurs while reading user input.
    */
   protected static boolean reserveParkingSpot(Scanner sc) throws AppException {
-    String answer;
-
     for (;;) {
       try {
         System.out.print("Do you want to reserve a parking spot (Y/N)? ");
-        answer = sc.next();
+        String answer = sc.next();
         sc.nextLine();
 
         if (answer.equalsIgnoreCase("Y")) {
@@ -493,8 +507,9 @@ public class Util {
         } else if (answer.equalsIgnoreCase("N")) {
           return false;
         }
-        System.out.println("Invalid choice. Please try again.");
+        invalidChoiceBriefNotification.accept("select Y or N. Please try again.");
       } catch (NoSuchElementException | IllegalStateException e) {
+        sc.nextLine();
         throw new AppException("Critical error in 'reserveParkingSpot': " + e.getMessage());
       }
     }
@@ -514,21 +529,19 @@ public class Util {
    * @throws AppException if a critical and unrecoverable error occurs while reading user input.
    */
   protected static String readEditEmployee(Scanner sc, Employee employee, String field) throws AppException {
-    String answer;
     for (;;) {
-      if (employee == null) System.out.printf("Edit employee's %s? (Y/N) ", field);
-      else System.out.printf("Edit employee '%s'? (Y/N) ", employee);
-      
       try {
-        answer = sc.next();
+        if (employee == null) System.out.printf("Edit employee's %s? (Y/N) ", field);
+        else System.out.printf("Edit employee '%s'? (Y/N) ", employee);
+        String answer = sc.next();
         sc.nextLine();
         
         if (answer.equalsIgnoreCase("Y") || answer.equalsIgnoreCase("N")) {
           return answer.toUpperCase();
-        } else {
-          System.out.println("Invalid choice. Please try again");
         }
+        invalidChoiceBriefNotification.accept("select Y or N. Please try again.");
       } catch (NoSuchElementException | IllegalStateException e) {
+        sc.nextLine();
         throw new AppException("Critical error in 'readEditEmployee': " + e.getMessage());
       }
     }
@@ -547,6 +560,7 @@ public class Util {
       System.out.print("Enter employee name: ");
       return sc.nextLine();
     } catch (NoSuchElementException | IllegalStateException e) {
+      sc.nextLine();
       throw new AppException("Critical error in 'readEmployeeName': " + e.getMessage());
     }
   }
@@ -570,8 +584,10 @@ public class Util {
       sc.nextLine();
       return value;
     } catch (InputMismatchException e) {
+      sc.nextLine();
       throw new InputException("Cannot read 'employee's " + msg + "': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
+      sc.nextLine();
       throw new AppException("Critical error in 'readEmployeeIntField': " + e.getMessage());
     }
   }
@@ -591,18 +607,19 @@ public class Util {
     JobTitle jobTitle;
     do {
       System.out.println("Select the employee's job title: ");
-      int count = 1;
-      for (JobTitle t : JobTitle.values()) {
-        System.out.printf("%d. %s\n", count++, t.name());
-      }
+      int[] count = { 1 };
+      Arrays.stream(JobTitle.values()).forEach(t -> System.out.printf("%d. %s\n", count[0]++, t.name()));
+
       System.out.print("Enter your choice: ");
       int choice;
       try {
         choice = sc.nextInt();
         sc.nextLine();
       } catch (InputMismatchException e) {
+        sc.nextLine();
         throw new InputException("Cannot read 'employee's job title': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
+        sc.nextLine();
         throw new AppException("Critical error in 'readEmployeeJobTitle': " + e.getMessage());
       }
       jobTitle = switch (choice) {
@@ -626,7 +643,7 @@ public class Util {
         case 18 -> JobTitle.CLEANING_STAFF;
         case 19 -> JobTitle.MAINTENANCE_STAFF;
         default -> {
-          System.out.println("Invalid choice for Job Title type. Please try again.");
+          invalidChoiceNotification.accept("");
           yield null;
         }
       };
@@ -649,18 +666,19 @@ public class Util {
     DayOfWeek dayOfWeek;
     do {
       System.out.println("Select the day of the week the day off starts: ");
-      int count = 1;
-      for (DayOfWeek d : DayOfWeek.values()) {
-        System.out.printf("%d. %s\n", count++, d.name());
-      }
+      int[] count = { 1 };
+      Arrays.stream(DayOfWeek.values()).forEach(d -> System.out.printf("%d. %s\n", count[0]++, d.name()));
+
       System.out.print("Enter your choice: ");
       int choice;
       try {
         choice = sc.nextInt();
         sc.nextLine();
       } catch (InputMismatchException e) {
+        sc.nextLine();
         throw new InputException("Cannot read 'employee's day of the week': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
+        sc.nextLine();
         throw new AppException("Critical error in 'readEmployeeDayOfWeek': " + e.getMessage());
       }
       dayOfWeek = switch (choice) {
@@ -672,7 +690,7 @@ public class Util {
         case 6 -> DayOfWeek.SATURDAY;
         case 7 -> DayOfWeek.SUNDAY;
         default -> {
-          System.out.println("Invalid choice for day of the week. Please try again.");
+          invalidChoiceNotification.accept("");
           yield null;
         }
       };
@@ -699,8 +717,10 @@ public class Util {
       sc.nextLine();
       return birthDate;
     } catch (DateTimeParseException e) {
+      sc.nextLine();
       throw new InputException("Cannot read 'employee's birthdate': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
+      sc.nextLine();
       throw new AppException("Critical error occurred in 'readEmployeeBirthDate':" + e.getMessage());
     }
   }
@@ -720,22 +740,21 @@ public class Util {
    * @throws AppException if a critical and unrecoverable error occurs.
    */
   protected static String readEditEnclosure(Scanner sc, Enclosure enclosure, String field, String question) throws AppException {
-    String answer;
     for (;;) {
-      if (enclosure == null) System.out.printf("%s enclosure's %s? (Y/N) ", question, field);
-      else System.out.printf("%s enclosure '%s'? (Y/N) ", question, enclosure);
-      
       try {
-        answer = sc.next();
-        sc.nextLine();
-      } catch (NoSuchElementException | IllegalStateException e) {
-        throw new AppException("Critical error occurred in 'readEditEnclosure': " + e.getMessage());
-      }
+        if (enclosure == null) System.out.printf("%s enclosure's %s? (Y/N) ", question, field);
+        else System.out.printf("%s enclosure '%s'? (Y/N) ", question, enclosure);
 
-      if (answer.equalsIgnoreCase("Y") || answer.equalsIgnoreCase("N")) {
-        return answer.toUpperCase();
-      } else {
-        System.out.println("Invalid choice. Please try again");
+        String answer = sc.next();
+        sc.nextLine();
+        
+        if (answer.equalsIgnoreCase("Y") || answer.equalsIgnoreCase("N")) {
+          return answer.toUpperCase();
+        } 
+        invalidChoiceBriefNotification.accept("select Y or N. Please try again");
+      } catch (NoSuchElementException | IllegalStateException e) {
+        sc.nextLine();
+        throw new AppException("Critical error occurred in 'readEditEnclosure': " + e.getMessage());
       }
     }
   }
@@ -752,20 +771,22 @@ public class Util {
    */
   protected static EnclosureType readEnclosureType(Scanner sc) throws InputException, AppException {
     EnclosureType enclosureType;
+
     do {
       System.out.println("Select the enclosure type: ");
-      int count = 1;
-      for (EnclosureType e : EnclosureType.values()) {
-        System.out.printf("%d. %s\n", count++, e.name());
-      }
+      int[] count = { 1 };
+      Arrays.stream(EnclosureType.values()).forEach(e -> System.out.printf("%d. %s\n", count[0]++, e.name()));
+
       System.out.print("Enter your choice: ");
       int choice;
       try {
         choice = sc.nextInt();
         sc.nextLine();
       } catch (InputMismatchException e) {
+        sc.nextLine();
         throw new InputException("Cannot read 'enclosure type': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
+        sc.nextLine();
         throw new AppException("Critical error occurred in 'readEnclosureType':" + e.getMessage());
       }
       enclosureType = switch (choice) {
@@ -780,7 +801,7 @@ public class Util {
         case 9 -> EnclosureType.PARKING_LOT;
         case 10 -> EnclosureType.SURVEILLANCE_BUILDING;
         default -> {
-          System.out.println("Invalid choice for enclosure type. Please try again.");
+          invalidChoiceNotification.accept("");
           yield null;
         }
       };
@@ -804,18 +825,19 @@ public class Util {
     
     do {
       System.out.println("Select the safety level: ");
-      int count = 1;
-      for (SafetyLevel e : SafetyLevel.values()) {
-        System.out.printf("%d. %s\n", count++, e.name());
-      }
+      int[] count = { 1 };
+      Arrays.stream(SafetyLevel.values()).forEach(s -> System.out.printf("%d. %s\n", count[0]++, s.name()));
+
       System.out.println("Enter your choice: ");
       int choice;
       try {
         choice = sc.nextInt();
         sc.nextLine();
       } catch (InputMismatchException e) {
+        sc.nextLine();
         throw new InputException("Cannot read 'safety level': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
+        sc.nextLine();
         throw new AppException("Critical error occurred in 'readSafetyLevel':" + e.getMessage());
       }
       safetyLevel = switch (choice) {
@@ -824,7 +846,7 @@ public class Util {
         case 3 -> SafetyLevel.HIGH;
         case 4 -> SafetyLevel.EMERGENCY;
         default -> {
-          System.out.println("Invalid choice for safety level. Please try again.");
+          invalidChoiceBriefNotification.accept("");
           yield null;
         }
       };
@@ -851,8 +873,10 @@ public class Util {
       sc.nextLine();
       return value;
     } catch (InputMismatchException e) {
+      sc.nextLine();
       throw new InputException("Cannot read '" + fieldName + "': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
+      sc.nextLine();
       throw new AppException("Critical error occurred in 'readEnclosureIntField':" + e.getMessage());
     }
   }
@@ -876,8 +900,10 @@ public class Util {
       sc.nextLine();
       return time;
     } catch (DateTimeParseException e) {
+      sc.nextLine();
       throw new InputException("Cannot read 'special event time': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
+      sc.nextLine();
       throw new AppException("Critical error occurred in 'readSpecialEventTime':" + e.getMessage());
     }
   }
@@ -901,6 +927,7 @@ public class Util {
     } catch (DateTimeParseException e) {
       throw new InputException("Cannot read 'special event date': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
+      sc.nextLine();
       throw new AppException("Critical error occurred in 'readSpecialEventDate':" + e.getMessage());
     }
   }
@@ -920,6 +947,7 @@ public class Util {
       System.out.printf("Enter event's %s: ", field);
       return sc.nextLine();
     } catch (NoSuchElementException | IllegalStateException e) {
+      sc.nextLine();
       throw new AppException("Critical error occurred in 'readSpecialEventField': " + e.getMessage());
     }
   }
@@ -938,18 +966,19 @@ public class Util {
     EventType eventType;
     do {
       System.out.println("Select the event's type: ");
-      int count = 1;
-      for (EventType t : EventType.values()) {
-        System.out.printf("%d. %s\n", count++, t.name());
-      }
+      int[] count = { 1 };
+      Arrays.stream(EventType.values()).forEach(e -> System.out.printf("%d. %s\n", count[0]++, e.name()));
+
       System.out.print("Enter your choice: ");
       int choice;
       try {
         choice = sc.nextInt();
         sc.nextLine();
       } catch (InputMismatchException e) {
+        sc.nextLine();
         throw new InputException("Cannot read 'event type': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
+        sc.nextLine();
         throw new AppException("Critical error occurred in 'readSpecialEventType':" + e.getMessage());
       }
       eventType = switch (choice) {
@@ -959,7 +988,7 @@ public class Util {
         case 4 -> EventType.VIP;
         case 5 -> EventType.EMERGENCY;
         default -> {
-          System.out.println("Invalid choice for Event type. Please try again.");
+          invalidChoiceBriefNotification.accept("");
           yield null;
         }
       };
@@ -984,18 +1013,19 @@ public class Util {
     VehicleType vehicleType;
     do {
       System.out.println("Select the vehicle type: ");
-      int count = 1;
-      for (VehicleType t : VehicleType.values()) {
-        System.out.printf("%d. %s\n", count++, t.name());
-      }
+      int[] count = { 1 };
+      Arrays.stream(VehicleType.values()).forEach(t -> System.out.printf("%d. %s\n", count[0]++, t.name()));
+
       System.out.print("Enter your choice: ");
       int choice;
       try {
         choice = sc.nextInt();
         sc.nextLine();
       } catch (InputMismatchException e) {
+        sc.nextLine();
         throw new InputException("Cannot read 'vehicle type': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
+        sc.nextLine();
         throw new AppException("Critical error occurred in 'readVehicleType':" + e.getMessage());
       }
       vehicleType = switch (choice) {
@@ -1004,7 +1034,7 @@ public class Util {
         case 3 -> VehicleType.TRUCK;
         case 4 -> VehicleType.HELICOPTER;
         default -> {
-          System.out.println("Invalid choice for Vehicle type. Please try again.");
+          invalidChoiceBriefNotification.accept("");
           yield null;
         }
       };
@@ -1028,6 +1058,7 @@ public class Util {
       System.out.printf("Enter vehicle's %s: ", field);
       return sc.nextLine();
     } catch (NoSuchElementException | IllegalStateException e) {
+      sc.nextLine();
       throw new AppException("Critical error occurred in 'readVehicleField': " + e.getMessage());
     }
   }
@@ -1050,8 +1081,10 @@ public class Util {
       sc.nextLine();
       return value;
     } catch (InputMismatchException e) {
+      sc.nextLine();
       throw new InputException("Cannot read vehicle's '" + field + "': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
+      sc.nextLine();
       throw new AppException("Critical error occurred in 'readVehicleIntField': " + e.getMessage());
     }
   }
@@ -1074,8 +1107,10 @@ public class Util {
       sc.nextLine();
       return value;
     } catch (InputMismatchException e) {
+      sc.nextLine();
       throw new InputException("Cannot read vehicle's '" + field + "': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
+      sc.nextLine();
       throw new AppException("Critical error occurred in 'readVehicleDoubleField': " + e.getMessage());
     }
   }
@@ -1092,22 +1127,21 @@ public class Util {
    * @throws AppException if a critical and unrecoverable error occurs while reading user input.
    */
   protected static String readEditVehicle(Scanner sc, Vehicle vehicle, String field) throws AppException {
-    String answer;
     for (;;) {
-      if (vehicle == null) System.out.printf("Edit vehicle's %s? (Y/N) ", field);
-      else System.out.printf("Edit vehicle '%s'? (Y/N) ", vehicle);
-      
       try {
-        answer = sc.next();
+        if (vehicle == null) System.out.printf("Edit vehicle's %s? (Y/N) ", field);
+        else System.out.printf("Edit vehicle '%s'? (Y/N) ", vehicle);
+        
+        String answer = sc.next();
         sc.nextLine();
-      } catch (NoSuchElementException | IllegalStateException e) {
-        throw new AppException("Critical error occurred in 'readEditVehicle': " + e.getMessage());
-      }
 
-      if (answer.equalsIgnoreCase("Y") || answer.equalsIgnoreCase("N")) {
-        return answer.toUpperCase();
-      } else {
-        System.out.println("Invalid choice. Please try again");
+        if (answer.equalsIgnoreCase("Y") || answer.equalsIgnoreCase("N")) {
+          return answer.toUpperCase();
+        }
+        invalidChoiceBriefNotification.accept("select Y or N. Please try again");
+      } catch (NoSuchElementException | IllegalStateException e) {
+        sc.nextLine();
+        throw new AppException("Critical error occurred in 'readEditVehicle': " + e.getMessage());
       }
     }
   }
@@ -1129,6 +1163,7 @@ public class Util {
       System.out.printf("Enter activity's %s: ", field);
       return sc.nextLine();
     } catch (NoSuchElementException | IllegalStateException e) {
+      sc.nextLine();
       throw new AppException("Critical error occurred in 'readActivityField': " + e.getMessage());
     }
   }
@@ -1150,6 +1185,7 @@ public class Util {
     } catch (DateTimeParseException e) {
       throw new InputException("Cannot read activity's 'date and time': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
+      sc.nextLine();
       throw new AppException("Critical error occurred in 'readActivityTms': " + e.getMessage());
     }
   }
@@ -1172,8 +1208,10 @@ public class Util {
       sc.nextLine();
       return duration;
     } catch (InputMismatchException | ArithmeticException e) {
+      sc.nextLine();
       throw new InputException("Cannot read activity's 'duration': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
+      sc.nextLine();
       throw new AppException("Critical error occurred in 'readActivityDuration': " + e.getMessage());
     }
   }

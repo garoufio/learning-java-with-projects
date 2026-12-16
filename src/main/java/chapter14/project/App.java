@@ -9,11 +9,11 @@ import chapter14.project.exception.AppException;
 import chapter14.project.service.*;
 import chapter14.project.api.*;
 import chapter14.project.entity.park.*;
+import static chapter14.project.api.Util.*;
 
 import java.time.LocalDate;
 import java.util.*;
 import java.util.function.Consumer;
-import java.util.function.Supplier;
 
 /**
  * Main application class for managing Mesozoic Eden Park. It handles the initialization of services,
@@ -99,17 +99,14 @@ public class App {
       try {
         displayMenu();
         int choice = sc.nextInt();
-        sc.nextLine(); // consume the newline character after the integer input
+        sc.nextLine();
         handleMenuChoice(choice);
       } catch (InputMismatchException e) {
-        System.out.println("Invalid input. Please enter a number between 1 and 8.");
+        invalidInputNotification.accept("enter an integer number between 1 and 8.");
         sc.nextLine(); // consume the invalid input
       } catch (AppException e) {
-        System.out.printf("""
-              Error while managing Mesozoic Eden Park: %s
-              App is terminating...
-            """, e.getMessage()
-        );
+        errorBriefNotification.accept("while managing Mesozoic Eden Park: %s. App is terminating.".formatted(e.getMessage()));
+        System.exit(1);
       }
     }
   }
@@ -154,7 +151,7 @@ public class App {
         System.out.println("Exiting...");
         System.exit(0);
       }
-      default -> System.out.println("Invalid choice. Please try again.");
+      default -> invalidChoiceNotification.accept("select an integer number between 1 and 8. ");
     }
   }
   

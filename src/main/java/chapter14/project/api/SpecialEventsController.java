@@ -10,12 +10,9 @@ import chapter14.project.service.SpecialEventsService;
 import chapter14.project.service.TicketService;
 import chapter14.project.exception.InputException;
 import chapter14.project.exception.AppException;
-import com.sun.tools.javac.Main;
-import jdk.jfr.Description;
 
 import static chapter14.project.api.Util.*;
 
-import java.sql.Time;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.*;
@@ -205,10 +202,15 @@ public class SpecialEventsController {
       System.out.print("Add new ticket (Y/N)? ");
       char choice = Character.toUpperCase(sc.next().charAt(0));
       sc.nextLine();
+
       if (choice == 'N') break;
+      if (choice != 'Y') continue;
       
       tickets.add(createTicket(sc, event.getDate()));
     }
+    infoBriefNotification.accept(
+      "'%d' tickets added successfully for special event '%s'.".formatted(tickets.size(), event.getName())
+    );
     ticketsService.addTickets(tickets);
     
     return tickets;

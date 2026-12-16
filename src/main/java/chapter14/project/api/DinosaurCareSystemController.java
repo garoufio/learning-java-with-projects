@@ -69,7 +69,7 @@ public class DinosaurCareSystemController {
         invalidInputNotification.accept("select an integer number between 1 and 4.");
         sc.nextLine();
       } catch (AppException e) {
-        errorNotification.accept("error while managing Dinosaur Care System: " + e.getMessage() + "\n");
+        errorNotification.accept("while managing Dinosaur Care System: " + e.getMessage() + "\n");
       }
     }
   }

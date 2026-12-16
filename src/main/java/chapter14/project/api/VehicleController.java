@@ -5,11 +5,9 @@ import chapter14.project.entity.vehicle.*;
 import chapter14.project.exception.AppException;
 import chapter14.project.exception.InputException;
 import chapter14.project.service.VehicleService;
-import com.sun.tools.javac.Main;
 
 import static chapter14.project.api.Util.*;
 
-import java.awt.*;
 import java.util.*;
 import java.util.List;
 
