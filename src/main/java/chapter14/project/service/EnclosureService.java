@@ -418,4 +418,14 @@ public class EnclosureService {
   
   //-------------------------------------------------------------------------------------------------------------------
   
+  /**
+   * Returns the count of enclosures currently managed by the service. If no enclosures are present, returns 0.
+   * @return the count of enclosures.
+   */
+  public int getEnclosuresCount() {
+    return this.enclosures == null ? 0 : this.enclosures.size();
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
 }

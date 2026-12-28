@@ -242,4 +242,14 @@ public class EmployeeService {
   
   //-------------------------------------------------------------------------------------------------------------------
   
+  /**
+   * Returns the count of employees currently managed by the service. If no employees are present, returns 0.
+   * @return
+   */
+  public int getEmployeesCount() {
+    return this.employees == null ? 0 : this.employees.size();
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
 }

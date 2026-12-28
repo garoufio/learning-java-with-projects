@@ -63,13 +63,13 @@ public class DinosaurCareSystemController {
             System.out.println();
             return;
           }
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 4.");
+        invalidInput("Select an integer number between 1 and 4.", true);
         sc.nextLine();
       } catch (AppException e) {
-        errorNotification.accept("while managing Dinosaur Care System: " + e.getMessage() + "\n");
+        error("Error while managing Dinosaur Care System: " + e.getMessage() + "\n", true);
       }
     }
   }
@@ -98,10 +98,10 @@ public class DinosaurCareSystemController {
           case 2 -> {
             Set<Dinosaur> illDinosaurs = dinosaurCareSystemService.getIllDinosaurs();
             if (illDinosaurs.isEmpty()) {
-              infoBriefNotification.accept("all dinosaurs are healthy in the Dinosaur Care System.");
+              info("All dinosaurs are healthy in the Dinosaur Care System.", false);
             } else {
               illDinosaurs.forEach(d ->
-                  warningNotification.accept(d.getName() + " is ill with health score = " + d.getHealthScore() + ". ")
+                  warning(d.getName() + " is ill with health score = " + d.getHealthScore() + ". ", true)
               );
             }
           }
@@ -110,10 +110,10 @@ public class DinosaurCareSystemController {
             System.out.println();
             return;
           }
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 4.");
+        invalidInput("Select an integer number between 1 and 4.", true);
         sc.nextLine();
       }
     }
@@ -142,7 +142,7 @@ public class DinosaurCareSystemController {
           case 2 -> {
             Set<Dinosaur> selectedDinosaurs = selectDinosaur();
             if (selectedDinosaurs.isEmpty()) {
-              infoBriefNotification.accept("no dinosaurs were selected for health boosting.");
+              info("no dinosaurs were selected for health boosting.", false);
               return;
             }
             boostDinosaursHealth(selectedDinosaurs);
@@ -151,13 +151,13 @@ public class DinosaurCareSystemController {
             System.out.println();
             return;
           }
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 3.");
+        invalidInput("select an integer number between 1 and 3.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       }
     }
   }
@@ -173,13 +173,13 @@ public class DinosaurCareSystemController {
       try {
         int boostAmount = readDinosaurIntField(sc, "health boosting amount");
         if (boostAmount < 0) {
-          warningBriefNotification.accept("health boosting amount must be a positive integer. Please try again.");
+          warning("health boosting amount must be a positive integer. Please try again.", false);
           continue;
         }
         dinosaurCareSystemService.boostDinosaursHealth(dinosaurs, boostAmount);
         break;
       } catch (InputException e) {
-        invalidInputNotification.accept("cannot process boost amount: " + e.getMessage() + "\n");
+        invalidInput("cannot process boost amount: " + e.getMessage(), true);
         sc.nextLine();
       }
     }
@@ -209,12 +209,12 @@ public class DinosaurCareSystemController {
           case 2 -> {
             Set<Enclosure> breachedEnclosures = dinosaurCareSystemService.getBreachedEnclosures();
             if (breachedEnclosures.isEmpty()) {
-              infoBriefNotification.accept("all enclosures are secure in the Dinosaur Care System.");
+              info("all enclosures are secure in the Dinosaur Care System.", false);
             } else {
               breachedEnclosures.forEach(e ->
-                  warningNotification.accept(
+                  warning(
                       "enclosure of type '%s' is breached with security level = %d."
-                          .formatted(e.getEnclosureType(), e.getSecurityLevel())
+                          .formatted(e.getEnclosureType(), e.getSecurityLevel()), true
                 )
               );
             }
@@ -224,10 +224,10 @@ public class DinosaurCareSystemController {
             System.out.println();
             return;
           }
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 4.");
+        invalidInput("select an integer number between 1 and 4.", true);
         sc.nextLine();
       }
     }
@@ -243,12 +243,12 @@ public class DinosaurCareSystemController {
       try {
         int boostAmount = readEnclosureIntField(sc, "security boosting amount");
         if (boostAmount < 0) {
-          invalidInputNotification.accept("security boosting amount must be a positive integer.");
+          invalidInput("security boosting amount must be a positive integer.", true);
           continue;
         }
         dinosaurCareSystemService.boostEnclosuresSecurity(dinosaurCareSystemService.getEnclosures(), boostAmount);
       } catch (InputException e) {
-        invalidInputNotification.accept("cannot process security boosting amount: " + e.getMessage() + "\n");
+        invalidInput("cannot process security boosting amount: " + e.getMessage(), true);
         sc.nextLine();
       }
     }
@@ -281,13 +281,13 @@ public class DinosaurCareSystemController {
             System.out.println();
             return;
           }
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 4.");
+        invalidInput("select an integer number between 1 and 4.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       }
     }
   }
@@ -300,11 +300,11 @@ public class DinosaurCareSystemController {
   private void printActivities() {
     Set<Activity> activities = dinosaurCareSystemService.getActivities();
     if (activities.isEmpty()) {
-      infoBriefNotification.accept("no activities are scheduled in the Dinosaur Care System.");
+      info("no activities are scheduled in the Dinosaur Care System.", false);
       return;
     }
     System.out.println("Activities Schedule:");
-    activities.forEach(a -> infoBriefNotification.accept(a.toString()));
+    activities.forEach(a -> info(a.toString(), false));
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -315,8 +315,8 @@ public class DinosaurCareSystemController {
    */
   private void addActivity() throws InputException {
     if (dinosaurCareSystemService.getDinosaurs().isEmpty()) {
-      infoBriefNotification.accept(
-          "no dinosaurs are available in the Dinosaur Care System and no activities can be added."
+      info(
+          "no dinosaurs are available in the Dinosaur Care System and no activities can be added.", false
       );
       return;
     }
@@ -333,7 +333,7 @@ public class DinosaurCareSystemController {
     
     Activity activity = new Activity(name, description, dinosaur, tms, duration);
     if (dinosaurCareSystemService.activityExists(activity)) {
-      warningBriefNotification.accept("activity already exists in the Dinosaur Care System.");
+      warning("activity already exists in the Dinosaur Care System.", false);
       return;
     }
     dinosaurCareSystemService.logActivity(activity);
@@ -352,12 +352,12 @@ public class DinosaurCareSystemController {
         .forEach(a -> {
           if (a != null && a.getName().equals(name)) {
             if (dinosaurCareSystemService.removeActivity(a)) {
-              infoBriefNotification.accept(
-                  "activity '" + a.getName() + "' was removed from the Dinosaur Care System."
+              info(
+                  "activity '" + a.getName() + "' was removed from the Dinosaur Care System.", false
               );
             } else {
-              warningBriefNotification.accept(
-                  "activity '" + a.getName() + "' was not removed from the Dinosaur Care System."
+              warning(
+                  "activity '" + a.getName() + "' was not removed from the Dinosaur Care System.", false
               );
             }
           }
@@ -405,7 +405,7 @@ public class DinosaurCareSystemController {
         selectedDinosaurs.addAll(dinosaurCareSystemService.getDinosaurs());
         break;
       } else {
-        invalidChoiceNotification.accept("");
+        invalidChoice("", true);
       }
     }
     return selectedDinosaurs;

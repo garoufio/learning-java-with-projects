@@ -130,4 +130,14 @@ public class VehicleService {
   
   //-------------------------------------------------------------------------------------------------------------------
   
+  /**
+   * Returns the count of vehicles currently managed by the service. If no vehicles are present, returns 0.
+   * @return the count of vehicles.
+   */
+  public int getVehiclesCount() {
+    return this.vehicles == null ? 0 : this.vehicles.size();
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
 }

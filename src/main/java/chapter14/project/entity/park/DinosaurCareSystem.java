@@ -9,7 +9,6 @@ import chapter14.project.exception.EnclosureBreachException;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 /**
  * Manages the health and security of dinosaurs and enclosures within a park. Provides methods to check dinosaur health, 

@@ -168,4 +168,14 @@ public class DinosaurService {
   
   //-------------------------------------------------------------------------------------------------------------------
   
+  /**
+   * Returns the count of dinosaurs currently managed by the service. If no dinosaurs are present, returns 0.
+   * @return the count of dinosaurs
+   */
+  public int getDinosaursCount() {
+    return this.dinosaurs == null ? 0 : this.dinosaurs.size();
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
 }

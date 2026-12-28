@@ -21,7 +21,8 @@ import java.util.NoSuchElementException;
 import java.util.Scanner;
 import java.util.Arrays;
 import java.util.UUID;
-import java.util.function.Consumer;
+import java.util.function.BiConsumer;
+import java.util.function.Supplier;
 
 /**
  * Utility class for common operations and input handling related to dinosaurs, employees, enclosures, events, tickets, 
@@ -38,36 +39,28 @@ import java.util.function.Consumer;
  */
 public class Util {
   
-  // constants
+  //-------------------------------------------------------------------------------------------------------------------
+  // Constants
+  //-------------------------------------------------------------------------------------------------------------------
   public static final DateTimeFormatter DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("EEEE dd MMMM yyyy HH:mm");
   public static final DateTimeFormatter DATE_FORMAT = DateTimeFormatter.ofPattern("EEEE dd MMMM yyyy");
   public static final DateTimeFormatter TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm");
   public static final DateTimeFormatter PARSING_DATE_TIME_FORMAT = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
   
-  public static final Consumer<String> errorBriefNotification =
-      s -> sendNotification(ParkNotification.ERROR, s, false);
-  public static final Consumer<String> errorNotification =
-      s -> sendNotification(ParkNotification.ERROR, s, true);
-  public static final Consumer<String> attentionBriefNotification =
-      s -> sendNotification(ParkNotification.ATTENTION, s, false);
-  public static final Consumer<String> attentionNotification =
-      s -> sendNotification(ParkNotification.ATTENTION, s, true);
-  public static final Consumer<String> warningBriefNotification =
-      s -> sendNotification(ParkNotification.WARNING, s, false);
-  public static final Consumer<String> warningNotification =
-      s -> sendNotification(ParkNotification.WARNING, s, true);
-  public static final Consumer<String> infoBriefNotification =
-      s -> sendNotification(ParkNotification.INFO, s, false);
-  public static final Consumer<String> infoNotification =
-      s -> sendNotification(ParkNotification.INFO, s, true);
-  public static final Consumer<String> invalidInputBriefNotification =
-      s -> sendNotification(ParkNotification.INVALID_INPUT, s, false);
-  public static final Consumer<String> invalidInputNotification =
-      s -> sendNotification(ParkNotification.INVALID_INPUT, s, true);
-  public static final Consumer<String> invalidChoiceBriefNotification =
-      s -> sendNotification(ParkNotification.INVALID_CHOICE, s, false);
-  public static final Consumer<String> invalidChoiceNotification =
-      s -> sendNotification(ParkNotification.INVALID_CHOICE, s, true);
+  private static final BiConsumer<String, Boolean> ERROR =
+      (s, b) -> sendNotification(ParkNotification.ERROR, s, b);
+  private static final BiConsumer<String, Boolean> ATTENTION =
+      (s, b) -> sendNotification(ParkNotification.ATTENTION, s, b);
+  private static final BiConsumer<String, Boolean> WARNING =
+      (s, b) -> sendNotification(ParkNotification.WARNING, s, b);
+  private static final BiConsumer<String, Boolean> INFO =
+      (s, b) -> sendNotification(ParkNotification.INFO, s, b);
+  private static final BiConsumer<String, Boolean> INVALID_INPUT =
+      (s, b) -> sendNotification(ParkNotification.INVALID_INPUT, s, b);
+  private static final BiConsumer<String, Boolean> INVALID_CHOICE =
+      (s, b) -> sendNotification(ParkNotification.INVALID_CHOICE, s, b);
+  private static final Supplier<String> CURRENT_METHOD_NAME = () ->
+      StackWalker.getInstance().walk(s -> s.skip(1).findFirst().get().getMethodName());
   
   //-------------------------------------------------------------------------------------------------------------------
   // Dinosaurs
@@ -90,19 +83,19 @@ public class Util {
     for (;;) {
       if (dinosaur == null) System.out.printf("%s dinosaur's %s? (Y/N) ", question, field);
       else System.out.printf("%s dinosaur '%s'? (Y/N) ", question, dinosaur);
-      
+      Util.class.getEnclosingMethod().getName();
       try {
         answer = sc.next();
         sc.nextLine();
       } catch (NoSuchElementException | IllegalStateException e) {
         sc.nextLine();
-        throw new AppException("Critical error occurred in 'readEditDinosaur':" + e.getMessage());
+        throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
       }
       
       if (answer.equalsIgnoreCase("Y") || answer.equalsIgnoreCase("N")) {
         return answer.toUpperCase();
       }
-      invalidChoiceBriefNotification.accept("select Y or N. Please try again");
+      invalidChoice("Select Y or N. Please try again", false);
     }
 }
   
@@ -120,7 +113,7 @@ public class Util {
       return sc.nextLine();
     } catch (NoSuchElementException | IllegalStateException e) {
       sc.nextLine();
-      throw new AppException("Critical error occurred in 'readDinosaurName':" + e.getMessage());
+      throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
     }
   }
   
@@ -144,7 +137,7 @@ public class Util {
       throw new InputException("Cannot read 'birthdate': " + e.getMessage());
     } catch (NoSuchElementException | IllegalArgumentException e) {
       sc.nextLine();
-      throw new AppException("Critical error occurred in 'readDinosaurBirthDate':" + e.getMessage());
+      throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
     }
   }
   
@@ -170,7 +163,7 @@ public class Util {
       throw new InputException("Cannot read '" + field + "': " + e.getMessage());
     }  catch (NoSuchElementException | IllegalStateException e) {
       sc.nextLine();
-      throw new AppException("Critical error occurred in 'readDinosaurIntField':" + e.getMessage());
+      throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
     }
   }
   
@@ -195,7 +188,7 @@ public class Util {
       throw new AppException("Cannot read 'amphibious capability': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
       sc.nextLine();
-      throw new AppException("Critical error occurred in 'readDinosaurAmphibiousCapability':" + e.getMessage());
+      throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
     }
   }
   
@@ -226,14 +219,14 @@ public class Util {
         throw new InputException("Cannot read 'dinosaur type': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
         sc.nextLine();
-        throw new AppException("Critical error occurred in 'readDinosaurType':" + e.getMessage());
+        throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
       }
       type = switch (choice) {
         case 1 -> DinosaurType.CARNIVORE;
         case 2 -> DinosaurType.HERBIVORE;
         case 3 -> DinosaurType.OMNIVORE;
         default -> {
-          invalidChoiceNotification.accept("");
+          invalidChoice("", true);
           yield null;
         }
       };
@@ -269,7 +262,7 @@ public class Util {
         throw new InputException("Cannot read 'dinosaur species': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
         sc.nextLine();
-        throw new AppException("Critical error occurred in 'readDinosaurSpecies':" + e.getMessage());
+        throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
       }
       species = switch (choice) {
         case 1 -> DinosaurSpecies.TYRANNOSAURUS;
@@ -283,7 +276,7 @@ public class Util {
         case 9 -> DinosaurSpecies.PTEROSAUR;
         case 10 -> DinosaurSpecies.PLIOSAURS;
         default -> {
-          invalidChoiceNotification.accept("");
+          invalidChoice("", true);
           yield null;
         }
       };
@@ -319,14 +312,14 @@ public class Util {
         throw new InputException("Cannot read 'dinosaur size': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
         sc.nextLine();
-        throw new AppException("Critical error occurred in 'readDinosaurSize':" + e.getMessage());
+        throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
       }
       size = switch (choice) {
         case 1 -> DinosaurSize.SMALL;
         case 2 -> DinosaurSize.MEDIUM;
         case 3 -> DinosaurSize.BIG;
         default -> {
-          invalidChoiceNotification.accept("");
+          invalidChoice("", true);
           yield null;
         }
       };
@@ -353,7 +346,7 @@ public class Util {
       return sc.nextLine();
     } catch (NoSuchElementException | IllegalStateException e) {
       sc.nextLine();
-      throw new AppException("Critical error occurred in 'readVisitorField':" + e.getMessage());
+      throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
     }
   }
   
@@ -401,7 +394,7 @@ public class Util {
         throw new InputException("Cannot read 'ticket type': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
         sc.nextLine();
-        throw new InputException("Critical error occurred in 'readTicketType':" + e.getMessage());
+        throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
       }
       ticketType = switch (choice) {
         case 1 -> TicketType.INFANT;
@@ -418,7 +411,7 @@ public class Util {
         case 12 -> TicketType.SEASON_8;
         case 13 -> TicketType.SEASON_12;
         default -> {
-          invalidChoiceNotification.accept("");
+          invalidChoice("", true);
           yield null;
         }
       };
@@ -452,13 +445,13 @@ public class Util {
           sc.nextLine();
           return date;
         }
-        invalidChoiceBriefNotification.accept("select Y or N. Please try again.");
+        invalidChoice("Select Y or N. Please try again.", false);
       } catch (DateTimeParseException e) {
         sc.nextLine();
         throw new InputException("Cannot read 'ticket date': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
         sc.nextLine();
-        throw new AppException("Critical error occurred in 'readTicketDate':" + e.getMessage());
+        throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
       } 
     }
   }
@@ -483,7 +476,7 @@ public class Util {
       throw new InputException("Cannot read 'ticketID': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
       sc.nextLine();
-      throw new AppException("Critical error in 'readTicketUUID': " + e.getMessage());
+      throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
     }
   }
   
@@ -507,10 +500,10 @@ public class Util {
         } else if (answer.equalsIgnoreCase("N")) {
           return false;
         }
-        invalidChoiceBriefNotification.accept("select Y or N. Please try again.");
+        invalidChoice("Select Y or N. Please try again.", false);
       } catch (NoSuchElementException | IllegalStateException e) {
         sc.nextLine();
-        throw new AppException("Critical error in 'reserveParkingSpot': " + e.getMessage());
+        throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
       }
     }
   }
@@ -539,10 +532,10 @@ public class Util {
         if (answer.equalsIgnoreCase("Y") || answer.equalsIgnoreCase("N")) {
           return answer.toUpperCase();
         }
-        invalidChoiceBriefNotification.accept("select Y or N. Please try again.");
+        invalidChoice("Select Y or N. Please try again.", false);
       } catch (NoSuchElementException | IllegalStateException e) {
         sc.nextLine();
-        throw new AppException("Critical error in 'readEditEmployee': " + e.getMessage());
+        throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
       }
     }
   }
@@ -561,7 +554,7 @@ public class Util {
       return sc.nextLine();
     } catch (NoSuchElementException | IllegalStateException e) {
       sc.nextLine();
-      throw new AppException("Critical error in 'readEmployeeName': " + e.getMessage());
+      throw new AppException("Critical error in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
     }
   }
   
@@ -588,7 +581,7 @@ public class Util {
       throw new InputException("Cannot read 'employee's " + msg + "': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
       sc.nextLine();
-      throw new AppException("Critical error in 'readEmployeeIntField': " + e.getMessage());
+      throw new AppException("Critical error in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
     }
   }
   
@@ -620,7 +613,7 @@ public class Util {
         throw new InputException("Cannot read 'employee's job title': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
         sc.nextLine();
-        throw new AppException("Critical error in 'readEmployeeJobTitle': " + e.getMessage());
+        throw new AppException("Critical error in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
       }
       jobTitle = switch (choice) {
         case 1 -> JobTitle.CURATOR;
@@ -643,7 +636,7 @@ public class Util {
         case 18 -> JobTitle.CLEANING_STAFF;
         case 19 -> JobTitle.MAINTENANCE_STAFF;
         default -> {
-          invalidChoiceNotification.accept("");
+          invalidChoice("", true);
           yield null;
         }
       };
@@ -679,7 +672,7 @@ public class Util {
         throw new InputException("Cannot read 'employee's day of the week': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
         sc.nextLine();
-        throw new AppException("Critical error in 'readEmployeeDayOfWeek': " + e.getMessage());
+        throw new AppException("Critical error in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
       }
       dayOfWeek = switch (choice) {
         case 1 -> DayOfWeek.MONDAY;
@@ -690,7 +683,7 @@ public class Util {
         case 6 -> DayOfWeek.SATURDAY;
         case 7 -> DayOfWeek.SUNDAY;
         default -> {
-          invalidChoiceNotification.accept("");
+          invalidChoice("", true);
           yield null;
         }
       };
@@ -721,7 +714,7 @@ public class Util {
       throw new InputException("Cannot read 'employee's birthdate': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
       sc.nextLine();
-      throw new AppException("Critical error occurred in 'readEmployeeBirthDate':" + e.getMessage());
+      throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
     }
   }
   
@@ -751,10 +744,10 @@ public class Util {
         if (answer.equalsIgnoreCase("Y") || answer.equalsIgnoreCase("N")) {
           return answer.toUpperCase();
         } 
-        invalidChoiceBriefNotification.accept("select Y or N. Please try again");
+        invalidChoice("Select Y or N. Please try again", false);
       } catch (NoSuchElementException | IllegalStateException e) {
         sc.nextLine();
-        throw new AppException("Critical error occurred in 'readEditEnclosure': " + e.getMessage());
+        throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
       }
     }
   }
@@ -787,7 +780,7 @@ public class Util {
         throw new InputException("Cannot read 'enclosure type': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
         sc.nextLine();
-        throw new AppException("Critical error occurred in 'readEnclosureType':" + e.getMessage());
+        throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
       }
       enclosureType = switch (choice) {
         case 1 -> EnclosureType.RAPTORS_PARK;
@@ -801,7 +794,7 @@ public class Util {
         case 9 -> EnclosureType.PARKING_LOT;
         case 10 -> EnclosureType.SURVEILLANCE_BUILDING;
         default -> {
-          invalidChoiceNotification.accept("");
+          invalidChoice("", true);
           yield null;
         }
       };
@@ -838,7 +831,7 @@ public class Util {
         throw new InputException("Cannot read 'safety level': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
         sc.nextLine();
-        throw new AppException("Critical error occurred in 'readSafetyLevel':" + e.getMessage());
+        throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
       }
       safetyLevel = switch (choice) {
         case 1 -> SafetyLevel.LOW;
@@ -846,7 +839,7 @@ public class Util {
         case 3 -> SafetyLevel.HIGH;
         case 4 -> SafetyLevel.EMERGENCY;
         default -> {
-          invalidChoiceBriefNotification.accept("");
+          invalidChoice("", true);
           yield null;
         }
       };
@@ -877,7 +870,7 @@ public class Util {
       throw new InputException("Cannot read '" + fieldName + "': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
       sc.nextLine();
-      throw new AppException("Critical error occurred in 'readEnclosureIntField':" + e.getMessage());
+      throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
     }
   }
   
@@ -904,7 +897,7 @@ public class Util {
       throw new InputException("Cannot read 'special event time': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
       sc.nextLine();
-      throw new AppException("Critical error occurred in 'readSpecialEventTime':" + e.getMessage());
+      throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
     }
   }
   
@@ -928,7 +921,7 @@ public class Util {
       throw new InputException("Cannot read 'special event date': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
       sc.nextLine();
-      throw new AppException("Critical error occurred in 'readSpecialEventDate':" + e.getMessage());
+      throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
     }
   }
   
@@ -948,7 +941,7 @@ public class Util {
       return sc.nextLine();
     } catch (NoSuchElementException | IllegalStateException e) {
       sc.nextLine();
-      throw new AppException("Critical error occurred in 'readSpecialEventField': " + e.getMessage());
+      throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
     }
   }
   
@@ -979,7 +972,7 @@ public class Util {
         throw new InputException("Cannot read 'event type': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
         sc.nextLine();
-        throw new AppException("Critical error occurred in 'readSpecialEventType':" + e.getMessage());
+        throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
       }
       eventType = switch (choice) {
         case 1 -> EventType.SCHOOL;
@@ -988,7 +981,7 @@ public class Util {
         case 4 -> EventType.VIP;
         case 5 -> EventType.EMERGENCY;
         default -> {
-          invalidChoiceBriefNotification.accept("");
+          invalidChoice("", true);
           yield null;
         }
       };
@@ -1026,7 +1019,7 @@ public class Util {
         throw new InputException("Cannot read 'vehicle type': " + e.getMessage());
       } catch (NoSuchElementException | IllegalStateException e) {
         sc.nextLine();
-        throw new AppException("Critical error occurred in 'readVehicleType':" + e.getMessage());
+        throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
       }
       vehicleType = switch (choice) {
         case 1 -> VehicleType.CAR;
@@ -1034,7 +1027,7 @@ public class Util {
         case 3 -> VehicleType.TRUCK;
         case 4 -> VehicleType.HELICOPTER;
         default -> {
-          invalidChoiceBriefNotification.accept("");
+          invalidChoice("", true);
           yield null;
         }
       };
@@ -1059,7 +1052,7 @@ public class Util {
       return sc.nextLine();
     } catch (NoSuchElementException | IllegalStateException e) {
       sc.nextLine();
-      throw new AppException("Critical error occurred in 'readVehicleField': " + e.getMessage());
+      throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
     }
   }
   
@@ -1085,7 +1078,7 @@ public class Util {
       throw new InputException("Cannot read vehicle's '" + field + "': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
       sc.nextLine();
-      throw new AppException("Critical error occurred in 'readVehicleIntField': " + e.getMessage());
+      throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
     }
   }
   
@@ -1111,7 +1104,7 @@ public class Util {
       throw new InputException("Cannot read vehicle's '" + field + "': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
       sc.nextLine();
-      throw new AppException("Critical error occurred in 'readVehicleDoubleField': " + e.getMessage());
+      throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
     }
   }
   
@@ -1138,10 +1131,10 @@ public class Util {
         if (answer.equalsIgnoreCase("Y") || answer.equalsIgnoreCase("N")) {
           return answer.toUpperCase();
         }
-        invalidChoiceBriefNotification.accept("select Y or N. Please try again");
+        invalidChoice("Select Y or N. Please try again.", false);
       } catch (NoSuchElementException | IllegalStateException e) {
         sc.nextLine();
-        throw new AppException("Critical error occurred in 'readEditVehicle': " + e.getMessage());
+        throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
       }
     }
   }
@@ -1164,7 +1157,7 @@ public class Util {
       return sc.nextLine();
     } catch (NoSuchElementException | IllegalStateException e) {
       sc.nextLine();
-      throw new AppException("Critical error occurred in 'readActivityField': " + e.getMessage());
+      throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
     }
   }
   
@@ -1186,7 +1179,7 @@ public class Util {
       throw new InputException("Cannot read activity's 'date and time': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
       sc.nextLine();
-      throw new AppException("Critical error occurred in 'readActivityTms': " + e.getMessage());
+      throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
     }
   }
   
@@ -1212,10 +1205,12 @@ public class Util {
       throw new InputException("Cannot read activity's 'duration': " + e.getMessage());
     } catch (NoSuchElementException | IllegalStateException e) {
       sc.nextLine();
-      throw new AppException("Critical error occurred in 'readActivityDuration': " + e.getMessage());
+      throw new AppException("Critical error occurred in '%s': %s".formatted(CURRENT_METHOD_NAME.get(), e.getMessage()));
     }
   }
   
+  //-------------------------------------------------------------------------------------------------------------------
+  // Notifications handling
   //-------------------------------------------------------------------------------------------------------------------
   
   /**
@@ -1225,10 +1220,83 @@ public class Util {
    * @param message the message to be sent in the notification.
    * @param printDescription a boolean indicating whether to print the notification description along with the message.
    */
-  public static void sendNotification(ParkNotification notification, String message, boolean printDescription) {
+  protected static void sendNotification(ParkNotification notification, String message, boolean printDescription) {
     System.out.println(
         notification.getLevel() + message + (printDescription ? " " + notification.getDescription() : "")
     );
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Sends an error notification with the specified message and notification details. The notification is printed to the
+   * console.
+   * @param message the message to be sent in the notification.
+   * @param printDescription a boolean indicating whether to print the notification description along with the message.
+   */
+  public static void error(String message, boolean printDescription) {
+    ERROR.accept(message, printDescription);
+  }
+  
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Sends an attention notification with the specified message and notification details. The notification is printed to
+   * the console.
+   * @param message the message to be sent in the notification.
+   * @param printDescription a boolean indicating whether to print the notification description along with the message.
+   */
+  public static void attention(String message, boolean printDescription) {
+    ATTENTION.accept(message, printDescription);
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Sends a warning notification with the specified message and notification details. The notification is printed to
+   * the console.
+   * @param message the message to be sent in the notification.
+   * @param printDescription a boolean indicating whether to print the notification description along with the message.
+   */
+  public static void warning(String message, boolean printDescription) {
+    WARNING.accept(message, printDescription);
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Sends an info notification with the specified message and notification details. The notification is printed to
+   * the console.
+   * @param message the message to be sent in the notification.
+   * @param printDescription a boolean indicating whether to print the notification description along with the message.
+   */
+  public static void info(String message, boolean printDescription) {
+    INFO.accept(message, printDescription);
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Sends an invalid input notification with the specified message and notification details. The notification is
+   * printed to the console.
+   * @param message the message to be sent in the notification.
+   * @param printDescription a boolean indicating whether to print the notification description along with the message.
+   */
+  public static void invalidInput(String message, boolean printDescription) {
+    INVALID_INPUT.accept(message, printDescription);
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Sends an invalid choice notification with the specified message and notification details. The notification is
+   * printed to the console.
+   * @param message the message to be sent in the notification.
+   * @param printDescription a boolean indicating whether to print the notification description along with the message.
+   */
+  public static void invalidChoice(String message, boolean printDescription) {
+    INVALID_CHOICE.accept(message, printDescription);
   }
   
   //-------------------------------------------------------------------------------------------------------------------

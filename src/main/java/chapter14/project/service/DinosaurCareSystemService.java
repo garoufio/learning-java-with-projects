@@ -45,7 +45,7 @@ public class DinosaurCareSystemService {
    */
   public void addDinosaurs(Dinosaur... dinosaurs) {
     if (dinosaurs == null || dinosaurs.length == 0) {
-      infoBriefNotification.accept("No dinosaurs were added into the Dinosaur Care System.");
+      info("No dinosaurs were added into the Dinosaur Care System.", false);
       return;
     }
     Arrays.stream(dinosaurs).filter(d -> d != null).forEach(dinosaurCareSystem::addDinosaur);
@@ -60,7 +60,7 @@ public class DinosaurCareSystemService {
    */
   public void addDinosaurs(Set<Dinosaur> dinosaurs) {
     if (dinosaurs == null || dinosaurs.isEmpty()) {
-      infoBriefNotification.accept("No dinosaurs were added into the Dinosaur Care System.");
+      info("No dinosaurs were added into the Dinosaur Care System.", false);
       return;
     }
     dinosaurs.stream().filter(d -> d != null).forEach(dinosaurCareSystem::addDinosaur);
@@ -75,7 +75,7 @@ public class DinosaurCareSystemService {
    */
   public void removeDinosaur(Dinosaur dinosaur) {
     if (dinosaur == null) {
-      infoBriefNotification.accept("No dinosaur was removed from the Dinosaur Care System.");
+      info("No dinosaur was removed from the Dinosaur Care System.", false);
       return;
     }
     dinosaurCareSystem.removeDinosaur(dinosaur);
@@ -105,7 +105,7 @@ public class DinosaurCareSystemService {
     try {
       dinosaurCareSystem.checkDinosaursHealth();
     } catch (DinosaurIllException e) {
-      attentionNotification.accept(e.getMessage());
+      attention(e.getMessage(), true);
     }
   }
   
@@ -136,7 +136,7 @@ public class DinosaurCareSystemService {
     try {
       dinosaurCareSystem.checkEnclosuresSecurity();
     } catch (EnclosureBreachException e) {
-      attentionNotification.accept(e.getMessage());
+      attention(e.getMessage(), true);
     }
   }
   
@@ -189,7 +189,7 @@ public class DinosaurCareSystemService {
    */
   public void removeEnclosure(Enclosure enclosure) {
     if (enclosure == null) {
-      infoBriefNotification.accept("No enclosure was removed from the Dinosaur Care System.");
+      info("No enclosure was removed from the Dinosaur Care System.", false);
       return;
     }
     dinosaurCareSystem.removeEnclosure(enclosure);
@@ -204,7 +204,7 @@ public class DinosaurCareSystemService {
    */
   public void logActivity(Activity activity) {
     if (activity == null) {
-      infoBriefNotification.accept("No activity was logged into the Dinosaur Care System.");
+      info("No activity was logged into the Dinosaur Care System.", false);
       return;
     }
     dinosaurCareSystem.logActivity(activity);
@@ -258,7 +258,7 @@ public class DinosaurCareSystemService {
    */
   public void boostDinosaursHealth(Set<Dinosaur> dinosaurs, int boostAmount) {
     if (dinosaurs == null || dinosaurs.isEmpty()) {
-      infoBriefNotification.accept("No dinosaurs were provided for health boosting.");
+      info("No dinosaurs were provided for health boosting.", false);
       return;
     }
     dinosaurs.forEach(d -> d.boostHealthScore(boostAmount));
@@ -274,7 +274,7 @@ public class DinosaurCareSystemService {
    */
   public void boostEnclosuresSecurity(Set<Enclosure> enclosures, int boostAmount) {
     if (enclosures == null || enclosures.isEmpty()) {
-      infoBriefNotification.accept("No enclosures were provided for security boosting.");
+      info("No enclosures were provided for security boosting.", false);
       return;
     }
     enclosures.forEach(e -> e.boostSecurityLevel(boostAmount));

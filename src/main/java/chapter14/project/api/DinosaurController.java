@@ -82,15 +82,15 @@ public class DinosaurController {
             System.out.println();
             return;
           }
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 6.");
+        invalidInput("select an integer number between 1 and 6.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       } catch (AppException e) {
-        errorNotification.accept("while managing dinosaurs: " + e.getMessage() + "\n");
+        error("while managing dinosaurs: " + e.getMessage(), true);
       }
     }
   }
@@ -103,7 +103,7 @@ public class DinosaurController {
    */
   private void printDinosaurs(Collection<Dinosaur> dinosaurs) {
     if (dinosaurs == null || dinosaurs.isEmpty()) {
-      infoBriefNotification.accept("no dinosaurs were added.");
+      info("no dinosaurs were added.", false);
       return;
     }
     dinosaurs.stream().filter(d -> d != null).forEach(System.out::println);
@@ -146,11 +146,11 @@ public class DinosaurController {
           case 8 -> printDinosaurs(sortDinosaurs(dinosaurService.getAllDinosaurs(), DinosaurComparator.BY_SIZE));
           case 9 -> printDinosaurs(sortDinosaurs(dinosaurService.getAllDinosaurs(), DinosaurComparator.BY_HEALTH_SCORE));
           case 10 -> System.out.println();
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
         if (choice > 0 && choice < 11) break;
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 10.");
+        invalidInput("select an integer number between 1 and 10.", true);
         sc.nextLine();
       }
     }
@@ -204,7 +204,7 @@ public class DinosaurController {
         yield new FlyingDinosaur(name, birthDate, type, species, size, healthScore, wingspan, maxAltitude, flyingSpeed);
       }
       default -> {
-        warningBriefNotification.accept("Invalid dinosaur species '%s'. No dinosaur has been added.".formatted(species));
+        warning("Invalid dinosaur species '%s'. No dinosaur has been added.".formatted(species), false);
         yield null;
       }
     };
@@ -217,9 +217,9 @@ public class DinosaurController {
       if (enclosure != null) {
         if (enclosure.addDinosaur(dinosaur)) {
           dinosaurService.addDinosaurs(dinosaur);
-        } else warningBriefNotification.accept("the dinosaur could not be added to this enclosure. Please try again");
-      } else warningBriefNotification.accept("the selected enclosure does not exist in the park. Please try again.");
-    } else warningBriefNotification.accept("invalid enclosure type. No dinosaur has been added.");
+        } else warning("the dinosaur could not be added to this enclosure. Please try again", false);
+      } else warning("the selected enclosure does not exist in the park. Please try again.", false);
+    } else warning("invalid enclosure type. No dinosaur has been added.", false);
     
     // add dinosaur into the dinosaur care system
     dinosaurCareSystemService.addDinosaurs(dinosaur);
@@ -262,7 +262,7 @@ public class DinosaurController {
             String name = readDinosaurName(sc);
             Dinosaur dinosaur = dinosaurService.getDinosaur(name);
             if (dinosaur == null) {
-              infoBriefNotification.accept("Dinosaur '%s' not found.".formatted(name));
+              info("Dinosaur '%s' not found.".formatted(name), false);
               yield Set.of();
             } else yield Set.of(dinosaur);
           }
@@ -270,7 +270,7 @@ public class DinosaurController {
             DinosaurType type = readDinosaurType(sc);
             Set<Dinosaur> dinosaurs = dinosaurService.getDinosaurs(type);
             if (dinosaurs.isEmpty()) {
-              infoBriefNotification.accept("No dinosaur(s) found for type '%s'.".formatted(type.name()));
+              info("No dinosaur(s) found for type '%s'.".formatted(type.name()), false);
               yield Set.of();
             } else yield dinosaurs;
           }
@@ -278,7 +278,7 @@ public class DinosaurController {
             DinosaurSpecies species = readDinosaurSpecies(sc);
             Set<Dinosaur> dinosaurs = dinosaurService.getDinosaurs(species);
             if (dinosaurs.isEmpty()) {
-              infoBriefNotification.accept("No dinosaur(s) found for species '%s'.".formatted(species.name()));
+              info("No dinosaur(s) found for species '%s'.".formatted(species.name()), false);
               yield Set.of();
             } else yield dinosaurs;
           }
@@ -286,7 +286,7 @@ public class DinosaurController {
             DinosaurSize size = readDinosaurSize(sc);
             Set<Dinosaur> dinosaurs = dinosaurService.getDinosaurs(size);
             if (dinosaurs.isEmpty()) {
-              infoBriefNotification.accept("no dinosaur(s) found for size '%s'.".formatted(size.name()));
+              info("No dinosaur(s) found for size '%s'.".formatted(size.name()), false);
               yield Set.of();
             } else yield dinosaurs;
           }
@@ -319,14 +319,14 @@ public class DinosaurController {
             };
             Dinosaur foundDinosaur = dinosaurService.getDinosaur(dinosaur);
             if (foundDinosaur == null) {
-              if (dinosaur == null) infoBriefNotification.accept("no dinosaur found with the provided details.");
-              else infoBriefNotification.accept("dinosaur not found with the provided details: %s".formatted(dinosaur));
+              if (dinosaur == null) info("No dinosaur found with the provided details.", false);
+              else info("Dinosaur not found with the provided details: %s".formatted(dinosaur), false);
               yield Set.of();
             } else yield Set.of(foundDinosaur);
           }
           case 6 -> Set.of();
           default -> {
-            invalidChoiceNotification.accept("");
+            invalidChoice("", true);
             yield Set.of();
           }
         };
@@ -346,16 +346,16 @@ public class DinosaurController {
             } else if (moreInfoChoice.equalsIgnoreCase("N")) {
               break;
             } else {
-              invalidChoiceBriefNotification.accept("Invalid choice. Please enter Y or N.");
+              invalidChoice("Invalid choice. Please enter Y or N.", false);
             }
           }
         }
         if (choice > 0 && choice < 7) break;
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 6.");
+        invalidInput("select an integer number between 1 and 6.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       }
     }
   }
@@ -449,7 +449,7 @@ public class DinosaurController {
           flyingDinosaur.setMaxFlightSpeed(newFlyingSpeed);
         }
       }
-      default -> warningBriefNotification.accept("unknown dinosaur type. No specific attributes to edit.");
+      default -> warning("unknown dinosaur type. No specific attributes to edit.", false);
     }
   }
   
@@ -479,7 +479,7 @@ public class DinosaurController {
             String name = readDinosaurName(sc);
             Dinosaur foundDinosaur = dinosaurService.getDinosaur(name);
             if (foundDinosaur == null) {
-              infoBriefNotification.accept("dinosaur '%s' not found.".formatted(name));
+              info("dinosaur '%s' not found.".formatted(name), false);
             } else {
               editDinosaurDetails(foundDinosaur);
             }
@@ -513,20 +513,20 @@ public class DinosaurController {
             };
             Dinosaur foundDinosaur = dinosaurService.getDinosaur(dinosaur);
             if (foundDinosaur == null) {
-              infoBriefNotification.accept("dinosaur not found.");
+              info("dinosaur not found.", false);
             } else {
               editDinosaurDetails(foundDinosaur);
             }
           }
           case 3 -> System.out.println();
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
         if (choice > 0 && choice < 4) break;
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 3.");
+        invalidInput("select an integer number between 1 and 3.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       }
     }
   }
@@ -540,14 +540,14 @@ public class DinosaurController {
    */
   private void removeDinosaurFromEnclosure(Enclosure enclosure, Dinosaur dinosaur) {
     if (enclosure == null) {
-      infoBriefNotification.accept("the enclosure for dinosaur '%s' does not exist in the park".formatted(dinosaur));
+      info("the enclosure for dinosaur '%s' does not exist in the park".formatted(dinosaur), false);
     } else {
       if (enclosureService.removeDinosaurFromEnclosure(enclosure, dinosaur)) {
-        infoBriefNotification.accept(
-            "dinosaur '%s' removed from the enclosure '%s'".formatted(dinosaur, enclosure.getEnclosureType())
+        info(
+            "dinosaur '%s' removed from the enclosure '%s'".formatted(dinosaur, enclosure.getEnclosureType()), false
         );
       } else {
-        infoBriefNotification.accept("dinosaur '%s' could not be removed from the enclosure".formatted(dinosaur));
+        info("dinosaur '%s' could not be removed from the enclosure".formatted(dinosaur), false);
       }
     }
   }
@@ -562,7 +562,7 @@ public class DinosaurController {
    */
   public void removeDinosaurFromEnclosure(Set<Enclosure> enclosures, Dinosaur dinosaur) {
     if (enclosures == null || enclosures.isEmpty()) {
-      infoBriefNotification.accept("the enclosure(s) do not exist in the park.");
+      info("the enclosure(s) do not exist in the park.", false);
     } else {
       enclosures.forEach(e -> removeDinosaurFromEnclosure(e, dinosaur));
     }
@@ -577,16 +577,16 @@ public class DinosaurController {
    */
   private void removeDinosaur(Dinosaur dinosaur) {
     if (dinosaur == null) {
-      infoBriefNotification.accept("Dinosaur not found.");
+      info("Dinosaur not found.", false);
       return;
     }
     // remove dinosaur from the set of dinosaurs
     if (dinosaurService.removeDinosaur(dinosaur)) {
-      infoBriefNotification.accept("dinosaur removed.");
+      info("dinosaur removed.", false);
       // remove dinosaur from the related enclosure
       Set<Enclosure> enclosures = enclosureService.getEnclosure(dinosaur);
       removeDinosaurFromEnclosure(enclosures, dinosaur);
-    } else infoBriefNotification.accept("dinosaur '%s' could not be removed.".formatted(dinosaur));
+    } else info("dinosaur '%s' could not be removed.".formatted(dinosaur), false);
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -612,7 +612,7 @@ public class DinosaurController {
             DinosaurType type = readDinosaurType(sc);
             Set<Dinosaur> dinosaurs = dinosaurService.getDinosaurs(type);
             if (dinosaurs.isEmpty()) {
-              infoBriefNotification.accept("no dinosaur(s) found for type '%s'.".formatted(type));
+              info("no dinosaur(s) found for type '%s'.".formatted(type), false);
             } else {
               dinosaurs.forEach(this::removeDinosaur);
             }
@@ -621,7 +621,7 @@ public class DinosaurController {
             DinosaurSpecies species = readDinosaurSpecies(sc);
             Set<Dinosaur> dinosaurs = dinosaurService.getDinosaurs(species);
             if (dinosaurs.isEmpty()) {
-              infoBriefNotification.accept("no dinosaur(s) found for species '%s'.".formatted(species.name()));
+              info("no dinosaur(s) found for species '%s'.".formatted(species.name()), false);
             } else {
               dinosaurs.forEach(this::removeDinosaur);
             }
@@ -630,7 +630,7 @@ public class DinosaurController {
             DinosaurSize size = readDinosaurSize(sc);
             Set<Dinosaur> dinosaurs = dinosaurService.getDinosaurs(size);
             if (dinosaurs.isEmpty()) {
-              infoBriefNotification.accept("no dinosaur(s) found for size '%s'.".formatted(size.name()));
+              info("no dinosaur(s) found for size '%s'.".formatted(size.name()), false);
             } else {
               dinosaurs.forEach(this::removeDinosaur);
             }
@@ -665,14 +665,14 @@ public class DinosaurController {
             removeDinosaur(dinosaur);
           }
           case 6 -> System.out.println();
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
         if (choice > 0 && choice < 7) break;
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 6.");
+        invalidInput("select an integer number between 1 and 6.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputBriefNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), false);
       }
     }
   }
@@ -692,6 +692,16 @@ public class DinosaurController {
     List<Dinosaur> sortedDinosaurs = new ArrayList<>(dinosaurs);
     Collections.sort(sortedDinosaurs, comparator == null ? DinosaurComparator.DEFAULT : comparator);
     return sortedDinosaurs;
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Returns the total count of dinosaurs in the park by calling the getDinosaursCount method of the DinosaurService.
+   * @return the total number of dinosaurs in the park.
+   */
+  public int getDinosaursCount() {
+    return dinosaurService.getDinosaursCount();
   }
   
   //-------------------------------------------------------------------------------------------------------------------

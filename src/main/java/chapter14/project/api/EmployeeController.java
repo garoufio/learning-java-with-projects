@@ -73,15 +73,15 @@ public class EmployeeController {
             System.out.println();
             return;
           }
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 7.");
+        invalidInput("select an integer number between 1 and 7.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       } catch (AppException e) {
-        errorNotification.accept("error while managing Employees: " + e.getMessage() + "\n");
+        error("error while managing Employees: " + e.getMessage(), true);
       }
     }
   }
@@ -95,7 +95,7 @@ public class EmployeeController {
    */
   private void printEmployees(Collection<Employee> employees) {
     if (employees == null || employees.isEmpty()) {
-      infoBriefNotification.accept("No employees were added");
+      info("No employees were added", false);
       return;
     }
     employees.stream().filter(e -> e != null).forEach(System.out::println);
@@ -128,11 +128,11 @@ public class EmployeeController {
           case 5 -> printEmployees(sortEmployees(employeeService.getAllEmployees(), EmployeeComparator.BY_AGE));
           case 6 -> printEmployees(sortEmployees(employeeService.getAllEmployees(), EmployeeComparator.BY_JOB_TITLE));
           case 7 -> System.out.println();
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
         if (choice > 0 && choice < 8) break;
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 7.");
+        invalidInput("select an integer number between 1 and 7.", true);
         sc.nextLine();
       }
     }
@@ -158,8 +158,8 @@ public class EmployeeController {
     // add employee to all the related enclosures
     Set<Enclosure> enclosures = enclosureService.getAllEnclosures();
     if (enclosures.isEmpty()) {
-      infoBriefNotification.accept(
-          "no enclosures found for employee job title '%s'. Employee cannot be added.".formatted(jobTitle)
+      info(
+          "no enclosures found for employee job title '%s'. Employee cannot be added.".formatted(jobTitle), false
       );
       return;
     }
@@ -167,12 +167,12 @@ public class EmployeeController {
         .filter(e -> e.getEnclosureType().getEmployeeJobTitles().contains(jobTitle))
         .forEach(e -> {
           if (e.addEmployee(employee)) {
-            infoBriefNotification.accept(
-                "employee '%s' added to enclosure '%s'.".formatted(employee, e.getEnclosureType())
+            info(
+                "employee '%s' added to enclosure '%s'.".formatted(employee, e.getEnclosureType()), false
             );
           } else {
-            infoBriefNotification.accept(
-                "employee '%s' could not be added to enclosure '%s'.".formatted(employee, e.getEnclosureType())
+            info(
+                "employee '%s' could not be added to enclosure '%s'.".formatted(employee, e.getEnclosureType()), false
             );
           }
         });
@@ -203,13 +203,13 @@ public class EmployeeController {
           case 1 -> {
             String name = readEmployeeName(sc);
             Set<Employee> employees = employeeService.getEmployee(name);
-            if (employees.isEmpty()) infoBriefNotification.accept("employee '%s' not found.".formatted(name));
+            if (employees.isEmpty()) info("employee '%s' not found.".formatted(name), false);
             else printEmployees(employees);
           }
           case 2 -> {
             JobTitle jobTitle = readEmployeeJobTitle(sc);
             Set<Employee> employees = employeeService.getEmployees(jobTitle);
-            if (employees.isEmpty()) infoBriefNotification.accept("no employees(s) found for job title '%s'.".formatted(jobTitle));
+            if (employees.isEmpty()) info("no employees(s) found for job title '%s'.".formatted(jobTitle), false);
             else printEmployees(employees);
           }
           case 3 -> {
@@ -217,18 +217,18 @@ public class EmployeeController {
             int yearsOfExperience = readEmployeeIntField(sc, "employee years of experience: ");
             JobTitle jobTitle = readEmployeeJobTitle(sc);
             Employee employee = employeeService.getEmployee(name, jobTitle, yearsOfExperience);
-            if (employee == null) infoBriefNotification.accept("employee not found.");
-            else infoBriefNotification.accept("employee found: '%s'.".formatted(employee));
+            if (employee == null) info("employee not found.", false);
+            else info("employee found: '%s'.".formatted(employee), false);
           }
           case 4 -> System.out.println();
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
         if (choice > 0 && choice < 5) break;
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 4.");
+        invalidInput("select an integer number between 1 and 4.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       }
     }
   }
@@ -283,11 +283,11 @@ public class EmployeeController {
             String name = readEmployeeName(sc);
             Set<Employee> employees = employeeService.getEmployee(name);
             if (!employees.isEmpty()) {
-              infoBriefNotification.accept("'%d' employees found with name '%s'.".formatted(employees.size(), name));
+              info("'%d' employees found with name '%s'.".formatted(employees.size(), name), false);
               for (Employee e : employees) {
                 if (readEditEmployee(sc, e, null).equals("Y")) editEmployeeDetails(e);
               }
-            } else infoBriefNotification.accept("employee with name '%s' not found.".formatted(name));
+            } else info("employee with name '%s' not found.".formatted(name), false);
           }
           case 2 -> {
             String name = readEmployeeName(sc);
@@ -296,18 +296,18 @@ public class EmployeeController {
             Employee employee = employeeService.getEmployee(name, jobTitle, yearsOfExperience);
             if (employee != null) {
               editEmployeeDetails(employee);
-            } else infoBriefNotification.accept("employee not found.");
+            } else info("employee not found.", false);
           }
           case 3 -> {
           }
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
         if (choice > 0 && choice < 4) break;
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 3.");
+        invalidInput("select an integer number between 1 and 3.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       }
     }
   }
@@ -322,12 +322,12 @@ public class EmployeeController {
    */
   private void removeEmployeeFromEnclosure(Enclosure enclosure, Employee employee) {
     if (enclosure == null) {
-      infoBriefNotification.accept("the enclosure for employee '%s' does not exist in the park.".formatted(employee.getName()));
+      info("the enclosure for employee '%s' does not exist in the park.".formatted(employee.getName()), false);
     } else {
       if (enclosureService.removeEmployeeFromEnclosure(enclosure, employee)) {
-        infoBriefNotification.accept("employee '%s' removed from the enclosure '%s'.".formatted(employee, enclosure.getEnclosureType()));
+        info("employee '%s' removed from the enclosure '%s'.".formatted(employee, enclosure.getEnclosureType()), false);
       } else {
-        infoBriefNotification.accept("employee could not be removed from the enclosure.");
+        info("employee could not be removed from the enclosure.", false);
 
       }
     }
@@ -343,7 +343,7 @@ public class EmployeeController {
    */
   public void removeEmployeeFromEnclosure(Set<Enclosure> enclosures, Employee employee) {
     if (enclosures == null || enclosures.isEmpty()) {
-      infoBriefNotification.accept("the enclosure for employee '%s' does not exist in the park.".formatted(employee.getName()));
+      info("the enclosure for employee '%s' does not exist in the park.".formatted(employee.getName()), false);
     } else {
       enclosures.forEach(e -> removeEmployeeFromEnclosure(e, employee));
     }
@@ -371,17 +371,17 @@ public class EmployeeController {
    */
   private void removeEmployee(Employee employee) {
     if (employee == null) {
-      infoBriefNotification.accept("employee not found.");
+      info("employee not found.", false);
       return;
     }
     
     // remove employee from the list
     if (employeeService.removeEmployee(employee)) {
-      infoBriefNotification.accept("employee removed.");
+      info("employee removed.", false);
       // remove employee from the related enclosure
       removeEmployeeFromEnclosure(enclosureService.getEnclosure(employee), employee);
     }
-    else infoBriefNotification.accept("employee '%s' could not be removed.".formatted(employee));
+    else info("employee '%s' could not be removed.".formatted(employee), false);
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -408,7 +408,7 @@ public class EmployeeController {
             String name = readEmployeeName(sc);
             Set<Employee> employees = employeeService.getEmployee(name);
             if (employees.isEmpty()) {
-              infoBriefNotification.accept("employee with name '%s' not found.".formatted(name));
+              info("employee with name '%s' not found.".formatted(name), false);
             } else {
               employees.forEach(this::removeEmployee);
             }
@@ -417,7 +417,7 @@ public class EmployeeController {
             JobTitle jobTitle = readEmployeeJobTitle(sc);
             Set<Employee> employees = employeeService.getEmployees(jobTitle);
             if (employees.isEmpty()) {
-              infoBriefNotification.accept("no employees(s) found for job title '%s'".formatted(jobTitle));
+              info("no employees(s) found for job title '%s'".formatted(jobTitle), false);
             } else {
               employees.forEach(this::removeEmployee);
             }
@@ -430,14 +430,14 @@ public class EmployeeController {
           }
           case 4 -> {
           }
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
         if (choice > 0 && choice < 5) break;
       } catch (InputMismatchException e) {
-        invalidChoiceNotification.accept("select an integer number between 1 and 4.");
+        invalidInput("select an integer number between 1 and 4.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage() + "\n", true);
       }
     }
   }
@@ -467,10 +467,10 @@ public class EmployeeController {
             System.out.println();
             return;
           }
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 3.");
+        invalidInput("select an integer number between 1 and 3.", true);
         sc.nextLine();
       }
     }
@@ -503,7 +503,7 @@ public class EmployeeController {
               String name = readEmployeeName(sc);
               Set<Employee> employees = employeeService.getEmployee(name);
               if (employees.isEmpty()) {
-                infoBriefNotification.accept("employee with name '%s' not found.".formatted(name));
+                info("employee with name '%s' not found.".formatted(name), false);
               } else {
                 employeeService.printEmployeesWorkingSchedule(employees);
               }
@@ -512,7 +512,7 @@ public class EmployeeController {
               JobTitle jobTitle = readEmployeeJobTitle(sc);
               Set<Employee> employees = employeeService.getEmployees(jobTitle);
               if (employees.isEmpty()) {
-                infoBriefNotification.accept("no employees(s) found for job title '%s'.".formatted(jobTitle));
+                info("no employees(s) found for job title '%s'.".formatted(jobTitle), false);
               } else {
                 employeeService.printEmployeesWorkingSchedule(employees);
               }
@@ -523,20 +523,20 @@ public class EmployeeController {
               JobTitle jobTitle = readEmployeeJobTitle(sc);
               Employee employee = employeeService.getEmployee(name, jobTitle, yearsOfExperience);
               if (employee == null) {
-                infoBriefNotification.accept("employee not found.");
+                info("employee not found.", false);
               } else {
                 employeeService.printEmployeeWorkingSchedule(employee);
               }
             }
             case 5 -> System.out.println();
-            default -> invalidChoiceNotification.accept("");
+            default -> invalidChoice("", true);
           }
           if (choice > 0 && choice < 6) break;
         } catch (InputMismatchException e) {
-          invalidInputNotification.accept("select an integer number between 1 and 5.");
+          invalidInput("select an integer number between 1 and 5.", true);
           sc.nextLine();
         } catch (InputException e) {
-          invalidInputNotification.accept(e.getMessage() + "\n");
+          invalidInput(e.getMessage(), true);
         }
       }
   }
@@ -580,9 +580,9 @@ public class EmployeeController {
             String name = readEmployeeName(sc);
             Set<Employee> employees = employeeService.getEmployee(name);
             if (employees.isEmpty()) {
-              infoBriefNotification.accept("employee with name '%s' not found.".formatted(name));
+              info("employee with name '%s' not found.".formatted(name), false);
             } else {
-              infoBriefNotification.accept("'%d' employees found with name '%s'".formatted(employees.size(), name));
+              info("'%d' employees found with name '%s'".formatted(employees.size(), name), false);
               for (Employee e : employees) {
                 if (readEditEmployee(sc, e, "schedule").equals("Y")) setEmployeeDaysOff(e);
               }
@@ -593,18 +593,18 @@ public class EmployeeController {
             int yearsOfExperience = readEmployeeIntField(sc, "employee years of experience: ");
             JobTitle jobTitle = readEmployeeJobTitle(sc);
             Employee employee = employeeService.getEmployee(name, jobTitle, yearsOfExperience);
-            if (employee == null) infoBriefNotification.accept("Employee not found.");
+            if (employee == null) info("Employee not found.", false);
             else setEmployeeDaysOff(employee);
           }
           case 3 -> System.out.println();
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
         if (choice > 0 && choice < 4) break;
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 3.");
+        invalidInput("select an integer number between 1 and 3.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       }
     }
   }
@@ -626,6 +626,16 @@ public class EmployeeController {
     List<Employee> sortedEmployees = new ArrayList<>(employees);
     Collections.sort(sortedEmployees, comparator == null ? EmployeeComparator.DEFAULT : comparator);
     return sortedEmployees;
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Returns the count of employees currently managed by the EmployeeService. If no employees are present, returns 0.
+   * @return the total number of employees working in the Park.
+   */
+  public int getEmployeesCount() {
+    return employeeService.getEmployeesCount();
   }
   
   //-------------------------------------------------------------------------------------------------------------------

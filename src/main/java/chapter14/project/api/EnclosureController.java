@@ -78,15 +78,15 @@ public class EnclosureController {
             System.out.println();
             return;
           }
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 6.");
+        invalidInput("select an integer number between 1 and 6.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       } catch (AppException e) {
-        errorNotification.accept("error occurred while managing enclosures: %s\n".formatted(e.getMessage()));
+        error("error occurred while managing enclosures: %s\n".formatted(e.getMessage()), true);
         break;
       }
     }
@@ -100,7 +100,7 @@ public class EnclosureController {
    */
   private void printEnclosures(Collection<Enclosure> enclosures) {
     if (enclosures == null) {
-      infoBriefNotification.accept("no Enclosures were added.");
+      info("no Enclosures were added.", false);
       return;
     }
     enclosures.stream().filter(e -> e != null).forEach(System.out::println);
@@ -139,11 +139,11 @@ public class EnclosureController {
           case 5 ->
               printEnclosures(sortEnclosures(enclosureService.getAllEnclosures(), EnclosureComparator.BY_SECURITY_LEVEL));
           case 6 -> System.out.println();
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
         if (choice > 0 && choice < 7) break;
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 6.");
+        invalidInput("select an integer number between 1 and 6.", true);
         sc.nextLine();
       }
     }
@@ -205,14 +205,14 @@ public class EnclosureController {
           case 1 -> { // by enclosure type
             EnclosureType enclosureType = readEnclosureType(sc);
             Enclosure enclosure = enclosureService.getEnclosure(enclosureType);
-            if (enclosure == null) infoBriefNotification.accept("no enclosure found for type '%s'.".formatted(enclosureType));
+            if (enclosure == null) info("no enclosure found for type '%s'.".formatted(enclosureType), false);
             else System.out.println(enclosure);
           }
           case 2 -> { // by safety level
             SafetyLevel safetyLevel = readSafetyLevel(sc);
             Set<Enclosure> enclosures = enclosureService.getEnclosure(safetyLevel);
             if (enclosures.isEmpty()) {
-              infoBriefNotification.accept("no enclosures found with safety level '%s'.".formatted(safetyLevel));
+              info("no enclosures found with safety level '%s'.".formatted(safetyLevel), false);
             }
             else printEnclosures(enclosures);
           }
@@ -220,7 +220,7 @@ public class EnclosureController {
             String dinosaurName = readDinosaurName(sc);
             Set<Enclosure> enclosures = enclosureService.getEnclosure(dinosaurName, true);
             if (enclosures.isEmpty()) {
-              infoBriefNotification.accept("no enclosure found for dinosaur '%s'.".formatted(dinosaurName));
+              info("no enclosure found for dinosaur '%s'.".formatted(dinosaurName), false);
             }
             else printEnclosures(enclosures);
           }
@@ -228,7 +228,7 @@ public class EnclosureController {
             DinosaurType dinosaurType = readDinosaurType(sc);
             Set<Enclosure> enclosures = enclosureService.getEnclosure(dinosaurType);
             if (enclosures.isEmpty()) {
-              infoBriefNotification.accept("no enclosure found for dinosaur type '%s'.".formatted(dinosaurType.name()));
+              info("no enclosure found for dinosaur type '%s'.".formatted(dinosaurType.name()), false);
             }
             else printEnclosures(enclosures);
           }
@@ -236,7 +236,7 @@ public class EnclosureController {
             DinosaurSpecies dinosaurSpecies = readDinosaurSpecies(sc);
             Set<Enclosure> enclosures = enclosureService.getEnclosure(dinosaurSpecies);
             if (enclosures == null) {
-              infoBriefNotification.accept("no enclosure found for dinosaur species '%s'.".formatted(dinosaurSpecies.name()));
+              info("no enclosure found for dinosaur species '%s'.".formatted(dinosaurSpecies.name()), false);
             }
             else printEnclosures(enclosures);
           }
@@ -244,7 +244,7 @@ public class EnclosureController {
             String employeeName = readEmployeeName(sc);
             Set<Enclosure> enclosures = enclosureService.getEnclosure(employeeName, false);
             if (enclosures.isEmpty()) {
-              infoBriefNotification.accept("no enclosure found for employee '%s'.".formatted(employeeName));
+              info("no enclosure found for employee '%s'.".formatted(employeeName), false);
             }
             else printEnclosures(enclosures);
           }
@@ -252,7 +252,7 @@ public class EnclosureController {
             JobTitle jobTitle = readEmployeeJobTitle(sc);
             Set<Enclosure> enclosures = enclosureService.getEnclosure(jobTitle);
             if (enclosures.isEmpty()) {
-              infoBriefNotification.accept("no enclosure found for job title '%s'.".formatted(jobTitle));
+              info("no enclosure found for job title '%s'.".formatted(jobTitle), false);
             }
             else printEnclosures(enclosures);
           }
@@ -262,7 +262,7 @@ public class EnclosureController {
             DinosaurType dinosaurType = readDinosaurType(sc);
             DinosaurSpecies dinosaurSpecies = readDinosaurSpecies(sc);
             Enclosure enclosure = enclosureService.getEnclosure(enclosureType, dinosaurType, dinosaurSpecies, dinosaurName);
-            if (enclosure == null) infoBriefNotification.accept("no enclosure found.");
+            if (enclosure == null) info("no enclosure found.", false);
             else System.out.println(enclosure);
           }
           case 9 -> { // by employee detail search
@@ -270,18 +270,18 @@ public class EnclosureController {
             String employeeName = readEmployeeName(sc);
             JobTitle jobTitle = readEmployeeJobTitle(sc);
             Set<Enclosure> enclosures = enclosureService.getEnclosure(enclosureType, jobTitle, employeeName);
-            if (enclosures.isEmpty()) infoBriefNotification.accept("no enclosure found.");
+            if (enclosures.isEmpty()) info("no enclosure found.", false);
             else printEnclosures(enclosures);
           }
           case 10 -> System.out.println();
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true)  ;
         }
         if (choice > 0 && choice < 11) break;
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 10.");
+        invalidInput("select an integer number between 1 and 10.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       }
     }
   }
@@ -333,18 +333,18 @@ public class EnclosureController {
             EnclosureType enclosureType = readEnclosureType(sc);
             Enclosure enclosure = enclosureService.getEnclosure(enclosureType);
             if (enclosure == null) {
-              infoBriefNotification.accept("no enclosure found for type '%s'.".formatted(enclosureType));
+              info("no enclosure found for type '%s'.".formatted(enclosureType), false);
             } else editEnclosureDetails(enclosure);
           }
           case 2 -> System.out.println();
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
         if (choice > 0 && choice < 3) break;
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 2.");
+        invalidInput("select an integer number between 1 and 2.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       }
     }
   }
@@ -374,18 +374,18 @@ public class EnclosureController {
             if (enclosure != null) {
               enclosureService.removeEnclosure(enclosure);
               dinosaurCareSystemService.removeEnclosure(enclosure);
-              infoBriefNotification.accept("enclosure removed.");
-            } else infoBriefNotification.accept("no enclosure found for type '%s'.".formatted(enclosureType));
+              info("enclosure removed.", false);
+            } else info("no enclosure found for type '%s'.".formatted(enclosureType), false);
           }
           case 2 -> System.out.println();
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
         if (choice > 0 && choice < 3) break;
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 2.");
+        invalidInput("select an integer number between 1 and 2.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       }
     }
   }
@@ -405,6 +405,16 @@ public class EnclosureController {
     List<Enclosure> sortedEnclosures = new ArrayList<>(enclosures);
     Collections.sort(sortedEnclosures, comparator == null ? EnclosureComparator.DEFAULT : comparator);
     return sortedEnclosures;
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Returns the count of enclosures currently managed by the EnclosureService. If no enclosures are present, returns 0.
+   * @return the total number of enclosures than exist in the park.
+   */
+  public int getEnclosuresCount() {
+    return enclosureService.getEnclosuresCount();
   }
   
   //-------------------------------------------------------------------------------------------------------------------

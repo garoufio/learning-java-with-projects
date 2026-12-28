@@ -102,10 +102,13 @@ public class App {
         sc.nextLine();
         handleMenuChoice(choice);
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("enter an integer number between 1 and 8.");
-        sc.nextLine(); // consume the invalid input
+        invalidInput("Enter an integer number between 1 and 8.", true);
+        sc.nextLine();
       } catch (AppException e) {
-        errorBriefNotification.accept("while managing Mesozoic Eden Park: %s. App is terminating.".formatted(e.getMessage()));
+        error(
+            "Error while managing Mesozoic Eden Park: %s.\nApp is terminating with errors.".formatted(e.getMessage()),
+            false
+        );
         System.exit(1);
       }
     }
@@ -127,7 +130,8 @@ public class App {
       5. Manage Vehicles
       6. Handle Special Events
       7. Dinosaur Care System
-      8. Exit
+      8. Park Information
+      9. Exit
       Enter your choice:\t"""
     );
   }
@@ -147,11 +151,12 @@ public class App {
       case 5 -> vehicleController.manageVehicles();
       case 6 -> specialEventsController.handleSpecialEvents();
       case 7 -> dinosaurCareSystemController.manageDinosaurCareSystem();
-      case 8 -> {
-        System.out.println("Exiting...");
+      case 8 -> displayParkInformation();
+      case 9 -> {
+        System.out.println("App is terminating.");
         System.exit(0);
       }
-      default -> invalidChoiceNotification.accept("select an integer number between 1 and 8. ");
+      default -> invalidChoice("", true);
     }
   }
   
@@ -645,13 +650,31 @@ public class App {
    * Checks and prints the current status of the park. It prints whether the park is open or closed and the
    * corresponding opening or closing hours.
    */
-  public void checkParkStatus() {
+  private void checkParkStatus() {
     if (park.getParkStatus()) {
-      System.out.println("The Park is open until " + Park.CLOSING_HOUR.format(Util.TIME_FORMAT));
+      info("The Park is open until " + Park.CLOSING_HOUR.format(Util.TIME_FORMAT), false);
     } else {
-      System.out.println("The Park will welcome its guests tomorrow from " + Park.OPENING_HOUR.format(Util.TIME_FORMAT));
+      info("The Park will welcome its guests tomorrow from " + Park.OPENING_HOUR.format(Util.TIME_FORMAT), false);
     }
     System.out.println();
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  private void displayParkInformation() {
+    checkParkStatus();
+    info("""
+        In the Park there are currently %d dinosaurs, %d employees, %d enclosures, and %d vehicles.
+        The Park can accommodate up to %d visitors per day.
+        The Park can accommodate up to %d dinosaurs, %d employees, %d enclosures, and %d vehicles.
+        The Park can host up to %d special events per day.
+        """.formatted(
+            dinosaurController.getDinosaursCount(), employeeController.getEmployeesCount(),
+            enclosureController.getEnclosuresCount(), vehicleController.getVehiclesCount(),
+            MAX_DAILY_VISITORS, MAX_DINOSAURS, MAX_EMPLOYEES, MAX_ENCLOSURES, MAX_VEHICLES, MAX_DAILY_SPECIAL_EVENTS
+          ),
+        false
+    );
   }
   
   //-------------------------------------------------------------------------------------------------------------------

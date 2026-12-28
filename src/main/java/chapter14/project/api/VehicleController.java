@@ -63,15 +63,15 @@ public class VehicleController {
             System.out.println("");
             return;
           }
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 6.");
+        invalidInput("select an integer number between 1 and 6.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       } catch (AppException e) {
-        errorNotification.accept("Error while managing vehicles: %s\n".formatted(e.getMessage()));
+        error("Error while managing vehicles: %s\n".formatted(e.getMessage()), true);
       }
     }
   }
@@ -85,7 +85,7 @@ public class VehicleController {
    */
   private void printVehicles(Collection<Vehicle> vehicles) {
     if (vehicles == null || vehicles.isEmpty()) {
-      infoBriefNotification.accept("no vehicles were added.");
+      info("no vehicles were added.", false);
       return;
     }
     vehicles.stream().filter(v -> v != null).forEach(System.out::println);
@@ -129,11 +129,11 @@ public class VehicleController {
           case 8 -> printVehicles(sortVehicles(vehicleService.getAllVehicles(), VehicleComparator.BY_NUMBER_OF_PASSENGERS));
           case 9 -> printVehicles(sortVehicles(vehicleService.getAllVehicles(), VehicleComparator.BY_MAX_SPEED));
           case 10 ->  System.out.println("");
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         };
         if (choice > 0 && choice < 11) break;
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 10.");
+        invalidInput("select an integer number between 1 and 10.", true);
         sc.nextLine();
       }
     }
@@ -174,7 +174,7 @@ public class VehicleController {
         );
       }
       default -> {
-        infoBriefNotification.accept("invalid vehicle type. Please try again.");
+        info("invalid vehicle type. Please try again.", false);
         yield null;
       }
     };
@@ -193,7 +193,7 @@ public class VehicleController {
     if (vehicle != null) {
       vehicleService.addVehicles(vehicle);
     } else {
-      infoBriefNotification.accept("vehicle creation failed.");
+      info("vehicle creation failed.", false);
     }
   }
   
@@ -220,31 +220,31 @@ public class VehicleController {
           case 1 -> {
             String make = Util.readVehicleField(sc, "make");
             Set<Vehicle> vehicles = vehicleService.getVehicle(make);
-            if (vehicles.isEmpty()) infoBriefNotification.accept("no vehicles found with make '%s'".formatted(make));
+            if (vehicles.isEmpty()) info("no vehicles found with make '%s'".formatted(make), false);
             else printVehicles(vehicles);
           }
           case 2 -> {
             VehicleType vehicleType = Util.readVehicleType(sc);
             Set<Vehicle> vehicles = vehicleService.getVehicle(vehicleType);
-            if (vehicles.isEmpty()) infoBriefNotification.accept("no vehicles found of type '%s'".formatted(vehicleType.name()));
+            if (vehicles.isEmpty()) info("no vehicles found of type '%s'".formatted(vehicleType.name()), false);
             else printVehicles(vehicles);
           }
           case 3 -> {
             VehicleType vehicleType = Util.readVehicleType(sc);
             Vehicle vehicle = vehicleService.getVehicle(createVehicle(vehicleType));
-            if (vehicle == null) infoBriefNotification.accept("vehicle not found.");
-            else infoBriefNotification.accept("vehicle found: '%s'".formatted(vehicle));
+            if (vehicle == null) info("vehicle not found.", false);
+            else info("vehicle found: '%s'".formatted(vehicle), false);
           }
           case 4 -> {
           }
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
         if (choice >= 1 && choice <= 4) break;
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 4.");
+        invalidInput("select an integer number between 1 and 4.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       }
     }
   }
@@ -347,13 +347,13 @@ public class VehicleController {
           case 1 -> {
             String make = readVehicleField(sc, "make");
             Set<Vehicle> vehicles = vehicleService.getVehicle(make);
-            if (vehicles.isEmpty()) infoBriefNotification.accept("no vehicles found with make '%s.'".formatted(make));
+            if (vehicles.isEmpty()) info("no vehicles found with make '%s.'".formatted(make), false);
             else {
-              infoBriefNotification.accept("'%d' vehicles found with make '%s'.".formatted(vehicles.size(), make));
+              info("'%d' vehicles found with make '%s'.".formatted(vehicles.size(), make), false);
               for (Vehicle v : vehicles) {
                 if (Util.readEditVehicle(sc, v, null).equals("Y")) {
                   editVehicleDetails(v);
-                  infoBriefNotification.accept("vehicle updated: '%s'.".formatted(v));
+                  info("vehicle updated: '%s'.".formatted(v), false);
                 }
               }
             }
@@ -361,13 +361,13 @@ public class VehicleController {
           case 2 -> {
             VehicleType vehicleType = readVehicleType(sc);
             Set<Vehicle> vehicles = vehicleService.getVehicle(vehicleType);
-            if (vehicles.isEmpty()) infoBriefNotification.accept("no vehicles found of type '%s'".formatted(vehicleType.name()));
+            if (vehicles.isEmpty()) info("no vehicles found of type '%s'".formatted(vehicleType.name()), false);
             else {
-              infoBriefNotification.accept("'%d' vehicles found with type '%s'.".formatted(vehicles.size(), vehicleType.name()));
+              info("'%d' vehicles found with type '%s'.".formatted(vehicles.size(), vehicleType.name()), false);
               for (Vehicle v : vehicles) {
                 if (readEditVehicle(sc, v, null).equals("Y")) {
                   editVehicleDetails(v);
-                  infoBriefNotification.accept("vehicle updated: '%s'.".formatted(v));
+                  info("vehicle updated: '%s'.".formatted(v), false);
                 }
               }
             }
@@ -375,23 +375,23 @@ public class VehicleController {
           case 3 -> {
             VehicleType vehicleType = readVehicleType(sc);
             Vehicle vehicle = vehicleService.getVehicle(createVehicle(vehicleType));
-            if (vehicle == null) infoBriefNotification.accept("vehicle not found.");
+            if (vehicle == null) info("vehicle not found.", false);
             else {
               if (readEditVehicle(sc, vehicle, null).equals("Y")) {
                 editVehicleDetails(vehicle);
-                infoBriefNotification.accept("vehicle updated: '%s'.".formatted(vehicle));
+                info("vehicle updated: '%s'.".formatted(vehicle), false);
               }
             }
           }
           case 4 -> System.out.println();
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
         if (choice >= 1 && choice <= 4) break;
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 4.");
+        invalidInput("select an integer number between 1 and 4.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       }
     }
   }
@@ -405,14 +405,14 @@ public class VehicleController {
    */
   private void removeVehicle(Vehicle vehicle) {
     if (vehicle == null) {
-      infoBriefNotification.accept("Vehicle not found");
+      info("Vehicle not found", false);
       return;
     }
     
     if (vehicleService.removeVehicle(vehicle)) {
-      infoBriefNotification.accept("Vehicle removed: '%s'".formatted(vehicle));
+      info("Vehicle removed: '%s'".formatted(vehicle), false);
     } else {
-      infoBriefNotification.accept("vehicle '%s' could not be removed".formatted(vehicle));
+      info("vehicle '%s' could not be removed".formatted(vehicle), false);
     }
   }
   
@@ -440,7 +440,7 @@ public class VehicleController {
           case 1 -> {
             String make = readVehicleField(sc, "make");
             Set<Vehicle> vehicles = vehicleService.getVehicle(make);
-            if (vehicles.isEmpty()) infoBriefNotification.accept("no vehicles found with make '%s'.".formatted(make));
+            if (vehicles.isEmpty()) info("no vehicles found with make '%s'.".formatted(make), false);
             else {
               for (Vehicle v : vehicles) {
                 removeVehicle(v);
@@ -450,7 +450,7 @@ public class VehicleController {
           case 2 -> {
             VehicleType vehicleType = readVehicleType(sc);
             Set<Vehicle> vehicles = vehicleService.getVehicle(vehicleType);
-            if (vehicles.isEmpty()) infoBriefNotification.accept("no vehicles found of type '%s'.".formatted(vehicleType.name()));
+            if (vehicles.isEmpty()) info("no vehicles found of type '%s'.".formatted(vehicleType.name()), false);
             else {
               for (Vehicle v : vehicles) {
                 removeVehicle(v);
@@ -460,19 +460,19 @@ public class VehicleController {
           case 3 -> {
             VehicleType vehicleType = readVehicleType(sc);
             Vehicle vehicle = vehicleService.getVehicle(createVehicle(vehicleType));
-            if (vehicle == null) infoBriefNotification.accept("vehicle not found");
+            if (vehicle == null) info("vehicle not found", false);
             else removeVehicle(vehicle);
           }
           case 4 -> {
           }
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
         if (choice >= 1 && choice <= 4) break;
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 4.");
+        invalidInput("select an integer number between 1 and 4.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       }
     }
   }
@@ -491,6 +491,16 @@ public class VehicleController {
     List<Vehicle> sortedVehicles = new ArrayList<>(vehicles);
     Collections.sort(sortedVehicles, comparator == null ? VehicleComparator.DEFAULT : comparator);
     return sortedVehicles;
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Returns the count of vehicles currently managed by the VehicleService. If no vehicles are present, returns 0.
+   * @return the total number of vehicles used by the employees of the Park.
+   */
+  public int getVehiclesCount() {
+    return vehicleService.getVehiclesCount();
   }
   
   //-------------------------------------------------------------------------------------------------------------------

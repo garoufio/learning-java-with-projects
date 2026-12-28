@@ -59,15 +59,15 @@ public class TicketController {
             System.out.println();
             return;
           }
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 5.");
+        invalidInput("select an integer number between 1 and 5.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       } catch (AppException e) {
-        errorNotification.accept("error while managing managing tickets: " + e.getMessage() + "\n");
+        error("error while managing managing tickets: " + e.getMessage(), true);
       }
     }
   }
@@ -82,7 +82,7 @@ public class TicketController {
    */
   private void printTickets(Collection<Ticket> tickets) {
     if (tickets == null || tickets.isEmpty()) {
-      infoBriefNotification.accept("no Tickets were added.");
+      info("no Tickets were added.", false);
       return;
     }
     tickets.stream().filter(t -> t != null).forEach(System.out::println);
@@ -159,36 +159,35 @@ public class TicketController {
             UUID id = readTicketUUID(sc);
             sc.nextLine();
             Ticket ticket = ticketService.getTicket(id);
-            if (ticket == null) infoBriefNotification.accept("Ticket with ID '%s' not found".formatted(id));
-            else infoBriefNotification.accept("ticket found: '%s'".formatted(ticket));
+            if (ticket == null) info("Ticket with ID '%s' not found".formatted(id), false);
+            else info("ticket found: '%s'".formatted(ticket), false);
           }
           case 2 -> {
             String firstname = readVisitorField(sc, "firstname");
             String lastname = readVisitorField(sc, "lastname");
             Set<Ticket> tickets = ticketService.getTickets(firstname, lastname);
-            if (tickets.isEmpty()) infoBriefNotification.accept(
-                "No ticket(s) found for visitor '%s'.".formatted(firstname + " " + lastname));
+            if (tickets.isEmpty()) info("No ticket(s) found for visitor '%s'.".formatted(firstname + " " + lastname), false);
             else printTickets(tickets);
           }
           case 3 -> {
             String phone = readVisitorField(sc, "phone number");
             Set<Ticket> tickets = ticketService.getTickets(phone);
             if (tickets.isEmpty()) {
-              infoBriefNotification.accept("no ticket(s) found for phone number '%s'.".formatted(phone));
+              info("no ticket(s) found for phone number '%s'.".formatted(phone), false);
             }
             else printTickets(tickets);
           }
           case 4 -> {
             LocalDate date = readTicketDate(sc);
             Set<Ticket> tickets = ticketService.getTickets(date);
-            if (tickets.isEmpty()) infoBriefNotification.accept("no ticket(s) found on '%s'.".formatted(date.toString()));
+            if (tickets.isEmpty()) info("no ticket(s) found on '%s'.".formatted(date.toString()), false);
             else printTickets(tickets);
           }
           case 5 -> {
             TicketType ticketType = readTicketType(sc);
             Set<Ticket> tickets = ticketService.getTickets(ticketType);
             if (tickets.isEmpty()) {
-              infoBriefNotification.accept("no ticket(s) found for ticket type '%s'.".formatted(ticketType.name()));
+              info("no ticket(s) found for ticket type '%s'.".formatted(ticketType.name()), false);
             }
             else printTickets(tickets);
           }
@@ -197,18 +196,18 @@ public class TicketController {
             TicketType ticketType = readTicketType(sc);
             LocalDate date = readTicketDate(sc);
             Ticket ticket = ticketService.getTicket(new Ticket(ticketType, visitor, date));
-            if (ticket == null) infoBriefNotification.accept("no ticket found.");
-            else infoBriefNotification.accept("Ticket found: " + ticket);
+            if (ticket == null) info("no ticket found.", false);
+            else info("Ticket found: " + ticket, false);
           }
           case 7 -> System.out.println();
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
         if (choice > 0 && choice < 8) break;
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 7.");
+        invalidInput("select an integer number between 1 and 7.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       }
     }
   }
@@ -231,51 +230,51 @@ public class TicketController {
           case 1 -> {
             UUID id = readTicketUUID(sc);
             Ticket ticket = ticketService.getTicket(id);
-            if (ticketService.removeTicket(ticket)) infoBriefNotification.accept("ticket removed.");
-            else infoBriefNotification.accept("ticket not found.");
+            if (ticketService.removeTicket(ticket)) info("ticket removed.", false);
+            else info("ticket not found.", false);
           }
           case 2 -> {
             String firstname = readVisitorField(sc, "firstname");
             String lastname = readVisitorField(sc, "lastname");
             Visitor visitor = new Visitor(firstname, lastname, "");
-            if (ticketService.removeTicket(visitor)) infoBriefNotification.accept("ticket(s) removed.");
-            else infoBriefNotification.accept("ticket not found for  visitor '%s'".formatted(visitor));
+            if (ticketService.removeTicket(visitor)) info("ticket(s) removed.", false);
+            else info("ticket not found for  visitor '%s'".formatted(visitor), false);
           }
           case 3 -> {
             String phone = readVisitorField(sc, "phone number");
             Set<Ticket> tickets = ticketService.getTickets(phone);
-            if (ticketService.removeTicket(tickets)) infoBriefNotification.accept("ticket(s) removed.");
-            else infoBriefNotification.accept("no ticket(s) found for phone number '%s'".formatted(phone));
+            if (ticketService.removeTicket(tickets)) info("ticket(s) removed.", false);
+            else info("no ticket(s) found for phone number '%s'".formatted(phone), false);
           }
           case 4 -> {
             LocalDate date = readTicketDate(sc);
             Set<Ticket> tickets = ticketService.getTickets(date);
-            if (ticketService.removeTicket(tickets)) infoBriefNotification.accept("ticket(s) removed.");
-            else infoBriefNotification.accept("no ticket(s) found on '%s'".formatted(date.toString()));
+            if (ticketService.removeTicket(tickets)) info("ticket(s) removed.", false);
+            else info("no ticket(s) found on '%s'".formatted(date.toString()), false);
           }
           case 5 -> {
             TicketType ticketType = readTicketType(sc);
             Set<Ticket> tickets = ticketService.getTickets(ticketType);
-            if (ticketService.removeTicket(tickets)) infoBriefNotification.accept("ticket(s) removed.");
-            else infoBriefNotification.accept("no ticket(s) found for ticket type '%s'".formatted(ticketType.name()));
+            if (ticketService.removeTicket(tickets)) info("ticket(s) removed.", false);
+            else info("no ticket(s) found for ticket type '%s'".formatted(ticketType.name()), false);
           }
           case 6 -> {
             Visitor visitor = readVisitor(sc);
             TicketType ticketType = readTicketType(sc);
             LocalDate date = readTicketDate(sc);
             Ticket ticket = ticketService.getTicket(new Ticket(ticketType, visitor, date));
-            if (ticketService.removeTicket(ticket)) infoBriefNotification.accept("ticket removed.");
-            else infoBriefNotification.accept("no ticket found");
+            if (ticketService.removeTicket(ticket)) info("ticket removed.", false);
+            else info("no ticket found", false);
           }
           case 7 -> System.out.printf("");
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
         if (choice > 0 && choice < 8) break;
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 7.");
+        invalidInput("select an integer number between 1 and 7.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       }
     }
   }

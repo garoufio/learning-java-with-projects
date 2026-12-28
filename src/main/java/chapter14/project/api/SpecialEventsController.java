@@ -75,15 +75,15 @@ public class SpecialEventsController {
             System.out.println();
             return;
           }
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 5.");
+        invalidInput("select an integer number between 1 and 5.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       } catch (AppException e) {
-        errorNotification.accept("Error while managing Special Events: %s".formatted(e.getMessage()));
+        error("Error while managing Special Events: %s".formatted(e.getMessage()), true);
       }
     }
   }
@@ -97,7 +97,7 @@ public class SpecialEventsController {
    */
   private void printSpecialEvents(Collection<SpecialEvent> specialEvents) {
     if (specialEvents == null || specialEvents.isEmpty()) {
-      infoBriefNotification.accept("no special events found.");
+      info("no special events found.", false);
       return;
     }
     specialEvents.stream().filter(e -> e != null).forEach(System.out::println);
@@ -156,11 +156,11 @@ public class SpecialEventsController {
           case 11 ->
               printSpecialEvents(sortSpecialEvents(specialEventsService.getAllSpecialEvents(), EventComparator.BY_EVENT_TYPE));
           case 12 -> System.out.println();
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
         if (choice > 0 && choice < 13) break;
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 12.");
+        invalidInput("select an integer number between 1 and 12.", true);
         sc.nextLine();
       }
     }
@@ -208,9 +208,7 @@ public class SpecialEventsController {
       
       tickets.add(createTicket(sc, event.getDate()));
     }
-    infoBriefNotification.accept(
-      "'%d' tickets added successfully for special event '%s'.".formatted(tickets.size(), event.getName())
-    );
+    info("'%d' tickets added successfully for special event '%s'.".formatted(tickets.size(), event.getName()), false);
     ticketsService.addTickets(tickets);
     
     return tickets;
@@ -246,7 +244,7 @@ public class SpecialEventsController {
     
     event.setTickets(addSpecialEventTickets(sc, event));
     specialEventsService.addSpecialEvent(event);
-    infoBriefNotification.accept("event added successfully.");
+    info("event added successfully.", false);
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -286,32 +284,32 @@ public class SpecialEventsController {
           case 1 -> { // UUID
             String id = readSpecialEventField(sc, "id");
             SpecialEvent event = specialEventsService.getSpecialEvent(id);
-            if (event == null) infoBriefNotification.accept("Special event with id '%s' not found".formatted(id));
+            if (event == null) info("Special event with id '%s' not found".formatted(id), false);
             else System.out.println(event);
           }
           case 2 -> { // Name
             String name = readSpecialEventField(sc, "name");
             Set<SpecialEvent> events = specialEventsService.getSpecialEvents(name, false);
-            if (events.isEmpty()) infoBriefNotification.accept("No event(s) found with name '%s'.".formatted(name));
+            if (events.isEmpty()) info("No event(s) found with name '%s'.".formatted(name), false);
             else printSpecialEvents(events);
           }
           case 3 -> { // Contact number
             String contactNumber = readSpecialEventField(sc, "contact number");
             Set<SpecialEvent> events = specialEventsService.getSpecialEvents(contactNumber, true);
-            if (events.isEmpty()) infoBriefNotification.accept("No event(s) found for contact number '%s'".formatted(contactNumber));
+            if (events.isEmpty()) info("No event(s) found for contact number '%s'".formatted(contactNumber), false);
             else printSpecialEvents(events);
           }
           case 4 -> { // Date
             LocalDate date = readSpecialEventDate(sc);
             Set<SpecialEvent> events = specialEventsService.getSpecialEvents(date);
-            if (events.isEmpty()) infoBriefNotification.accept("no event(s) found for event date '%s'.".formatted(date));
+            if (events.isEmpty()) info("no event(s) found for event date '%s'.".formatted(date), false);
             else printSpecialEvents(events);
           }
           case 5 -> { // Event type
             EventType eventType = readSpecialEventType(sc);
             Set<SpecialEvent> events = specialEventsService.getSpecialEvents(eventType);
             if (events.isEmpty()) {
-              infoBriefNotification.accept("No event(s) found for event type '%s'".formatted(eventType.name()));
+              info("No event(s) found for event type '%s'".formatted(eventType.name()), false);
             }
             else printSpecialEvents(events);
           }
@@ -336,18 +334,18 @@ public class SpecialEventsController {
                 name, description, contactNumber, contactName, contactEmail, eventType, date, time
             );
             SpecialEvent specialEvent = specialEventsService.getSpecialEvent(event);
-            if (specialEvent == null) infoBriefNotification.accept("No event found.");
-            else infoBriefNotification.accept("Event found: '%s'\n.".formatted(specialEvent));
+            if (specialEvent == null) info("No event found.", false);
+            else info("Event found: '%s'\n.".formatted(specialEvent), false);
           }
           case 7 -> System.out.println();
-          default -> invalidChoiceNotification.accept("");
+          default -> invalidChoice("", true);
         }
         if (choice < 8) break;
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 7.");
+        invalidInput("select an integer number between 1 and 7.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       }
     }
   }
@@ -378,7 +376,7 @@ public class SpecialEventsController {
    */
   public void removeEvents(Set<SpecialEvent> events) {
     if (events == null || events.isEmpty()) {
-      infoBriefNotification.accept("no events were removed.");
+      info("no events were removed.", false);
       return;
     }
     
@@ -386,9 +384,9 @@ public class SpecialEventsController {
         .filter(e -> e != null)
         .forEach(e -> {
           if (removeEvent(e)) {
-            infoBriefNotification.accept(" event '%s' removed successfully.".formatted(e));
+            info(" event '%s' removed successfully.".formatted(e), false);
           } else {
-            infoBriefNotification.accept("failed to remove event '%s'.".formatted(e));
+            info("failed to remove event '%s'.".formatted(e), false);
           }
         });
   }
@@ -408,37 +406,37 @@ public class SpecialEventsController {
           case 1 -> { // UUID
             String id = readSpecialEventField(sc, "id");
             SpecialEvent event = specialEventsService.getSpecialEvent(id);
-            if (event == null) infoBriefNotification.accept("special event with id '%s' not found.".formatted(id));
+            if (event == null) info("special event with id '%s' not found.".formatted(id), false);
             else {
-              if (removeEvent(event)) infoBriefNotification.accept("event removed.");
-              else infoBriefNotification.accept("unable to remove event with id '%s'.".formatted(id));
+              if (removeEvent(event)) info("event removed.", false);
+              else info("unable to remove event with id '%s'.".formatted(id), false);
             }
           }
           case 2 -> { // Name
             String name = readSpecialEventField(sc, "name");
             Set<SpecialEvent> events = specialEventsService.getSpecialEvents(name, false);
-            if (events.isEmpty()) infoBriefNotification.accept("No event(s) found with name '%s'.".formatted(name));
+            if (events.isEmpty()) info("No event(s) found with name '%s'.".formatted(name), false);
             else removeEvents(events);
           }
           case 3 -> { // Contact number
             String contactNumber = readSpecialEventField(sc, "contact number");
             Set<SpecialEvent> events = specialEventsService.getSpecialEvents(contactNumber, true);
             if (events.isEmpty()) {
-              infoBriefNotification.accept("no event(s) found for contact number '%s'.".formatted(contactNumber));
+              info("no event(s) found for contact number '%s'.".formatted(contactNumber), false);
             }
             else removeEvents(events);
           }
           case 4 -> { // Date
             LocalDate date = readSpecialEventDate(sc);
             Set<SpecialEvent> events = specialEventsService.getSpecialEvents(date);
-            if (events.isEmpty()) infoBriefNotification.accept("no event(s) found for event date '%s'.".formatted(date));
+            if (events.isEmpty()) info("no event(s) found for event date '%s'.".formatted(date), false);
             else removeEvents(events);
           }
           case 5 -> { // Event type
             EventType eventType = readSpecialEventType(sc);
             Set<SpecialEvent> events = specialEventsService.getSpecialEvents(eventType);
             if (events.isEmpty()) {
-              infoBriefNotification.accept("no event(s) found for event type '%s'.".formatted(eventType.name()));
+              info("no event(s) found for event type '%s'.".formatted(eventType.name()), false);
             }
             else removeEvents(events);
           }
@@ -463,21 +461,21 @@ public class SpecialEventsController {
                 name, description, contactNumber, contactName, contactEmail, eventType, date, time
             );
             SpecialEvent specialEvent = specialEventsService.getSpecialEvent(event);
-            if (specialEvent == null) infoBriefNotification.accept("no event found.");
+            if (specialEvent == null) info("no event found.", false);
             else {
-              if (removeEvent(event)) infoBriefNotification.accept("event removed.");
-              else infoBriefNotification.accept("unable to remove event.");
+              if (removeEvent(event)) info("event removed.", false);
+              else info("unable to remove event.", false);
             }
           }
           case 7 -> System.out.println();
-          default -> invalidInputNotification.accept("");
+          default -> invalidInput("", true);
         }
         if (choice > 0 && choice < 8) break;
       } catch (InputMismatchException e) {
-        invalidInputNotification.accept("select an integer number between 1 and 7.");
+        invalidInput("select an integer number between 1 and 7.", true);
         sc.nextLine();
       } catch (InputException e) {
-        invalidInputNotification.accept(e.getMessage() + "\n");
+        invalidInput(e.getMessage(), true);
       }
     }
   }
