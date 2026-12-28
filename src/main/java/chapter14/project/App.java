@@ -104,7 +104,7 @@ public class App {
       } catch (InputMismatchException e) {
         invalidInput("Enter an integer number between 1 and 8.", true);
         sc.nextLine();
-      } catch (AppException e) {
+      } catch (NoSuchElementException | AppException e) {
         error(
             "Error while managing Mesozoic Eden Park: %s.\nApp is terminating with errors.".formatted(e.getMessage()),
             false

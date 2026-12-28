@@ -83,7 +83,6 @@ public class Util {
     for (;;) {
       if (dinosaur == null) System.out.printf("%s dinosaur's %s? (Y/N) ", question, field);
       else System.out.printf("%s dinosaur '%s'? (Y/N) ", question, dinosaur);
-      Util.class.getEnclosingMethod().getName();
       try {
         answer = sc.next();
         sc.nextLine();
