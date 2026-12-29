@@ -122,6 +122,7 @@ public class App {
    */
   public void displayMenu() {
     System.out.print("""
+      
       Welcome to Mesozoic Eden Park Manager
       1. Manage Dinosaurs
       2. Manage Park Employees
@@ -652,9 +653,12 @@ public class App {
    */
   private void checkParkStatus() {
     if (park.getParkStatus()) {
-      info("The Park is open until " + Park.CLOSING_HOUR.format(Util.TIME_FORMAT), false);
+      info("The Park is open until %s.".formatted(Park.CLOSING_HOUR.format(Util.TIME_FORMAT)), false);
     } else {
-      info("The Park will welcome its guests tomorrow from " + Park.OPENING_HOUR.format(Util.TIME_FORMAT), false);
+      info(
+          "The Park will welcome its guests tomorrow from %s".formatted(Park.OPENING_HOUR.format(Util.TIME_FORMAT)),
+          false
+      );
     }
     System.out.println();
   }
@@ -664,14 +668,14 @@ public class App {
   private void displayParkInformation() {
     checkParkStatus();
     info("""
+        
         In the Park there are currently %d dinosaurs, %d employees, %d enclosures, and %d vehicles.
-        The Park can accommodate up to %d visitors per day.
         The Park can accommodate up to %d dinosaurs, %d employees, %d enclosures, and %d vehicles.
-        The Park can host up to %d special events per day.
-        """.formatted(
+        The Park can accommodate up to %d visitors per day.
+        The Park can host up to %d special events per day.""".formatted(
             dinosaurController.getDinosaursCount(), employeeController.getEmployeesCount(),
             enclosureController.getEnclosuresCount(), vehicleController.getVehiclesCount(),
-            MAX_DAILY_VISITORS, MAX_DINOSAURS, MAX_EMPLOYEES, MAX_ENCLOSURES, MAX_VEHICLES, MAX_DAILY_SPECIAL_EVENTS
+            MAX_DINOSAURS, MAX_EMPLOYEES, MAX_ENCLOSURES, MAX_VEHICLES, MAX_DAILY_VISITORS, MAX_DAILY_SPECIAL_EVENTS
           ),
         false
     );

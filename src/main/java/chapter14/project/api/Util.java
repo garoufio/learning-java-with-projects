@@ -1219,9 +1219,9 @@ public class Util {
    * @param message the message to be sent in the notification.
    * @param printDescription a boolean indicating whether to print the notification description along with the message.
    */
-  protected static void sendNotification(ParkNotification notification, String message, boolean printDescription) {
+  private static void sendNotification(ParkNotification notification, String message, boolean printDescription) {
     System.out.println(
-        notification.getLevel() + message + (printDescription ? " " + notification.getDescription() : "")
+        notification.getLevel() + message + (printDescription ? "" + notification.getDescription() : "")
     );
   }
   

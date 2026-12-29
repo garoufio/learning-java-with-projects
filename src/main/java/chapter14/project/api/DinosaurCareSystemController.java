@@ -138,7 +138,11 @@ public class DinosaurCareSystemController {
         int choice = sc.nextInt();
         sc.nextLine();
         switch (choice) {
-          case 1 -> boostDinosaursHealth(dinosaurCareSystemService.getDinosaurs());
+          case 1 -> {
+            Set<Dinosaur> dinosaurs = dinosaurCareSystemService.getDinosaurs();
+            boostDinosaursHealth(dinosaurs);
+            printHealthScore(dinosaurs);
+          }
           case 2 -> {
             Set<Dinosaur> selectedDinosaurs = selectDinosaur();
             if (selectedDinosaurs.isEmpty()) {
@@ -146,6 +150,7 @@ public class DinosaurCareSystemController {
               return;
             }
             boostDinosaursHealth(selectedDinosaurs);
+            printHealthScore(selectedDinosaurs);
           }
           case 3 -> {
             System.out.println();
@@ -158,6 +163,7 @@ public class DinosaurCareSystemController {
         sc.nextLine();
       } catch (InputException e) {
         invalidInput(e.getMessage(), true);
+        sc.nextLine();
       }
     }
   }
@@ -384,8 +390,7 @@ public class DinosaurCareSystemController {
       System.out.println("Select a dinosaur from the list:");
       Integer[] index = { 1 };
       
-      dinosaurCareSystemService.getDinosaurs().forEach(d -> printDinosaurWithIndex.accept(d, index[0]));
-      index[0]++;
+      dinosaurCareSystemService.getDinosaurs().forEach(d -> printDinosaurWithIndex.accept(d, index[0]++));
       System.out.printf("""
       %d. All
       Enter your choice:\t""",
@@ -409,6 +414,17 @@ public class DinosaurCareSystemController {
       }
     }
     return selectedDinosaurs;
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  private void printHealthScore(Set<Dinosaur> dinosaurs) {
+    if (dinosaurs == null || dinosaurs.isEmpty()) return;
+    
+    dinosaurs.forEach(d -> info("""
+            Dinosaur '%s' new health score = '%d'.""".formatted(d.getName(), d.getHealthScore()), false
+        )
+    );
   }
   
   //-------------------------------------------------------------------------------------------------------------------
