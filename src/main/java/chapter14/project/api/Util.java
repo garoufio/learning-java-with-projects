@@ -1220,6 +1220,7 @@ public class Util {
    * @param printDescription a boolean indicating whether to print the notification description along with the message.
    */
   private static void sendNotification(ParkNotification notification, String message, boolean printDescription) {
+    if (!(message.isEmpty() || message.endsWith("."))) message += ".";
     System.out.println(
         notification.getLevel() + message + (printDescription ? "" + notification.getDescription() : "")
     );
