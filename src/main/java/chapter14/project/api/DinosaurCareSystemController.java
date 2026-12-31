@@ -221,7 +221,7 @@ public class DinosaurCareSystemController {
               );
             }
           }
-          case 3 -> boostEnclosuresSecurity();
+          case 3 -> securityBoosting();
           case 4 -> {
             System.out.println();
             return;
@@ -237,10 +237,54 @@ public class DinosaurCareSystemController {
   
   //-------------------------------------------------------------------------------------------------------------------
   
+  private void securityBoosting() {
+    for (;;) {
+      try {
+        System.out.print("""
+            
+            Dinosaurs Care System Service - Security Boosting:
+            1. Boost All Enclosures Security
+            2. Boost Specific Enclosure Security
+            3. Return to Main Menu
+            Enter your choice:\t""");
+        int choice = sc.nextInt();
+        sc.nextLine();
+        switch (choice) {
+          case 1 -> {
+            Set<Enclosure> enclosures = dinosaurCareSystemService.getEnclosures();
+            boostEnclosuresSecurity(enclosures);
+            printSecurityScore(enclosures);
+          }
+          case 2 -> {
+            Set<Enclosure> selectedEnclosures = selectEnclosure().stream().collect(Collectors.toSet());
+            if (selectedEnclosures.isEmpty()) {
+              info("no enclosures were selected for security boosting.", false);
+              return;
+            }
+            boostEnclosuresSecurity(selectedEnclosures);
+            printSecurityScore(selectedEnclosures);
+          }
+          case 3 -> {
+            System.out.println();
+            return;
+          }
+          default -> invalidChoice("", true);
+        }
+      } catch (InputMismatchException e) {
+        invalidInput("select an integer number between 1 and 3.", true);
+        sc.nextLine();
+      } catch (InputException e) {
+        invalidInput(e.getMessage(), true);
+      }
+    }
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
   /**
    * Boosts the security of all enclosures by prompting the user for a security boosting amount and applying it.
    */
-  private void boostEnclosuresSecurity() {
+  private void boostEnclosuresSecurity(Set<Enclosure> enclosures) {
     for (;;) {
       try {
         int boostAmount = readEnclosureIntField(sc, "security boosting amount");
@@ -248,7 +292,8 @@ public class DinosaurCareSystemController {
           invalidInput("security boosting amount must be a positive integer.", true);
           continue;
         }
-        dinosaurCareSystemService.boostEnclosuresSecurity(dinosaurCareSystemService.getEnclosures(), boostAmount);
+        dinosaurCareSystemService.boostEnclosuresSecurity(enclosures, boostAmount);
+        break;
       } catch (InputException e) {
         invalidInput("cannot process security boosting amount: " + e.getMessage(), true);
       }
@@ -376,8 +421,8 @@ public class DinosaurCareSystemController {
   private List<Dinosaur> selectDinosaur() throws InputException {
     if (dinosaurCareSystemService.getDinosaurs().isEmpty()) return Collections.emptyList();
     
-    BiConsumer<Dinosaur, Integer> printDinosaurWithIndex = (d, i) ->
-        System.out.printf("%d. %s\n", i, d);
+    BiConsumer<String, Integer> printDinosaurWithIndex = (s, i) ->
+        System.out.printf("%d. %s\n", i, s);
     
     int choice;
     List<Dinosaur> selectedDinosaurs = new ArrayList<>();
@@ -385,7 +430,9 @@ public class DinosaurCareSystemController {
       System.out.println("Select a dinosaur from the list:");
       Integer[] index = { 1 };
       
-      dinosaurCareSystemService.getDinosaurs().forEach(d -> printDinosaurWithIndex.accept(d, index[0]++));
+      dinosaurCareSystemService.getDinosaurs().forEach(
+          d -> printDinosaurWithIndex.accept(d.getSpecies().name() + " " + d.getName(), index[0]++)
+      );
       System.out.printf("""
       %d. All
       Enter your choice:\t""",
@@ -414,11 +461,81 @@ public class DinosaurCareSystemController {
   
   //-------------------------------------------------------------------------------------------------------------------
   
+  /**
+   * Prints the health score of the specified dinosaurs after a health boosting operation. If no dinosaurs are provided,
+   * the method returns without printing any information.
+   * @param dinosaurs The selected Dinosaur object(s), as a set.
+   */
   private void printHealthScore(Set<Dinosaur> dinosaurs) {
     if (dinosaurs == null || dinosaurs.isEmpty()) return;
     
     dinosaurs.forEach(d -> info("""
             Dinosaur '%s' new health score = '%d'.""".formatted(d.getName(), d.getHealthScore()), false
+        )
+    );
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Prompts the user to select an enclosure from the list of available enclosures. The user can choose a specific
+   * enclosure or select all enclosures. If no enclosures are available, an empty list
+   * @return The selected Enclosure object(s), as a list.
+   * @throws InputException if there is an error in user input while selecting the enclosure(s).
+   */
+  private List<Enclosure> selectEnclosure() throws InputException {
+    if (dinosaurCareSystemService.getEnclosures().isEmpty()) return Collections.emptyList();
+    
+    BiConsumer<String, Integer> printEnclosureWithIndex = (s, i) ->
+        System.out.printf("%d. %s\n", i, s);
+    
+    int choice;
+    List<Enclosure> selectedEnclosures = new ArrayList<>();
+    for (;;) {
+      System.out.println("Select an enclosure from the list:");
+      Integer[] index = { 1 };
+      
+      dinosaurCareSystemService.getEnclosures().forEach(
+          e -> printEnclosureWithIndex.accept(e.getEnclosureType().name(), index[0]++)
+      );
+      System.out.printf("""
+      %d. All
+      Enter your choice:\t""",
+          index[0]
+      );
+      
+      try {
+        choice = sc.nextInt();
+        sc.nextLine();
+      } catch (InputMismatchException e) {
+        sc.nextLine();
+        throw new InputException("Invalid number while selecting enclosure(s).");
+      }
+      if (choice > 0 && choice < index[0]) {
+        selectedEnclosures.add((Enclosure) dinosaurCareSystemService.getEnclosures().toArray()[choice - 1]);
+        break;
+      } else if (choice == index[0]) {
+        selectedEnclosures.addAll(dinosaurCareSystemService.getEnclosures());
+        break;
+      } else {
+        invalidChoice("", true);
+      }
+    }
+    return selectedEnclosures;
+  }
+  
+  //-------------------------------------------------------------------------------------------------------------------
+  
+  /**
+   * Prints the security score of the specified enclosures after a security boosting operation. If no enclosures are
+   * provided, the method returns without printing any information.
+   * @param enclosures The selected Enclosure object(s), as a set.
+   */
+  private void printSecurityScore(Set<Enclosure> enclosures) {
+    if (enclosures == null || enclosures.isEmpty()) return;
+    
+    enclosures.forEach(e -> info("""
+            Enclosure '%s' new security level = '%d'.""".formatted(e.getEnclosureType(), e.getSecurityLevel()), false
         )
     );
   }
