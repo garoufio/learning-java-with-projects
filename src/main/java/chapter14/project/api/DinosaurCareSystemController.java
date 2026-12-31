@@ -10,11 +10,9 @@ import static chapter14.project.api.Util.*;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.util.HashSet;
-import java.util.InputMismatchException;
-import java.util.Set;
-import java.util.Scanner;
+import java.util.*;
 import java.util.function.BiConsumer;
+import java.util.stream.Collectors;
 
 public class DinosaurCareSystemController {
   
@@ -69,7 +67,7 @@ public class DinosaurCareSystemController {
         invalidInput("Select an integer number between 1 and 4.", true);
         sc.nextLine();
       } catch (AppException e) {
-        error("Error while managing Dinosaur Care System: " + e.getMessage() + "\n", true);
+        error("Error while managing Dinosaur Care System: " + e.getMessage() + ".\n", true);
       }
     }
   }
@@ -144,7 +142,7 @@ public class DinosaurCareSystemController {
             printHealthScore(dinosaurs);
           }
           case 2 -> {
-            Set<Dinosaur> selectedDinosaurs = selectDinosaur();
+            Set<Dinosaur> selectedDinosaurs = selectDinosaur().stream().collect(Collectors.toSet());
             if (selectedDinosaurs.isEmpty()) {
               info("no dinosaurs were selected for health boosting.", false);
               return;
@@ -163,7 +161,6 @@ public class DinosaurCareSystemController {
         sc.nextLine();
       } catch (InputException e) {
         invalidInput(e.getMessage(), true);
-        sc.nextLine();
       }
     }
   }
@@ -186,7 +183,6 @@ public class DinosaurCareSystemController {
         break;
       } catch (InputException e) {
         invalidInput("cannot process boost amount: " + e.getMessage(), true);
-        sc.nextLine();
       }
     }
   }
@@ -255,7 +251,6 @@ public class DinosaurCareSystemController {
         dinosaurCareSystemService.boostEnclosuresSecurity(dinosaurCareSystemService.getEnclosures(), boostAmount);
       } catch (InputException e) {
         invalidInput("cannot process security boosting amount: " + e.getMessage(), true);
-        sc.nextLine();
       }
     }
   }
@@ -335,9 +330,9 @@ public class DinosaurCareSystemController {
     // duration
     Duration duration = readActivityDuration(sc);
     // select dinosaur from list of dinosaurs
-    Set<Dinosaur> dinosaur = selectDinosaur();
+    List<Dinosaur> dinosaur = selectDinosaur();
     
-    Activity activity = new Activity(name, description, dinosaur, tms, duration);
+    Activity activity = new Activity(name, description, dinosaur.stream().collect(Collectors.toSet()), tms, duration);
     if (dinosaurCareSystemService.activityExists(activity)) {
       warning("activity already exists in the Dinosaur Care System.", false);
       return;
@@ -374,18 +369,18 @@ public class DinosaurCareSystemController {
   
   /**
    * Prompts the user to select a dinosaur from the list of available dinosaurs. The user can choose a specific
-   * dinosaur or select all dinosaurs. If no dinosaurs are available, an empty set is returned.
-   * @return The selected Dinosaur object(s), as a set or an empty set.
+   * dinosaur or select all dinosaurs. If no dinosaurs are available, an empty list is returned.
+   * @return The selected Dinosaur object(s), as a list.
    * @throws InputException if there is an error in user input while selecting the dinosaur(s).
    */
-  private Set<Dinosaur> selectDinosaur() throws InputException {
-    if (dinosaurCareSystemService.getDinosaurs().isEmpty()) return Set.of();
+  private List<Dinosaur> selectDinosaur() throws InputException {
+    if (dinosaurCareSystemService.getDinosaurs().isEmpty()) return Collections.emptyList();
     
     BiConsumer<Dinosaur, Integer> printDinosaurWithIndex = (d, i) ->
         System.out.printf("%d. %s\n", i, d);
     
     int choice;
-    Set<Dinosaur> selectedDinosaurs = new HashSet<>();
+    List<Dinosaur> selectedDinosaurs = new ArrayList<>();
     for (;;) {
       System.out.println("Select a dinosaur from the list:");
       Integer[] index = { 1 };
@@ -406,6 +401,7 @@ public class DinosaurCareSystemController {
       }
       if (choice > 0 && choice < index[0]) {
         selectedDinosaurs.add((Dinosaur) dinosaurCareSystemService.getDinosaurs().toArray()[choice - 1]);
+        break;
       } else if (choice == index[0]) {
         selectedDinosaurs.addAll(dinosaurCareSystemService.getDinosaurs());
         break;
