@@ -1,19 +1,55 @@
 package chapter14.project;
 
-import chapter14.project.entity.employee.*;
-import chapter14.project.entity.ticket.*;
-import chapter14.project.entity.vehicle.*;
-import chapter14.project.entity.dinosaur.*;
-import chapter14.project.entity.enclosure.*;
-import chapter14.project.exception.AppException;
-import chapter14.project.service.*;
-import chapter14.project.api.*;
-import chapter14.project.entity.park.*;
-import static chapter14.project.api.Util.*;
-
 import java.time.LocalDate;
-import java.util.*;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.InputMismatchException;
+import java.util.NoSuchElementException;
+import java.util.Scanner;
+import java.util.Set;
 import java.util.function.Consumer;
+
+import chapter14.project.api.DinosaurCareSystemController;
+import chapter14.project.api.DinosaurController;
+import chapter14.project.api.EmployeeController;
+import chapter14.project.api.EnclosureController;
+import chapter14.project.api.SpecialEventsController;
+import chapter14.project.api.TicketController;
+import chapter14.project.api.Util;
+import static chapter14.project.api.Util.error;
+import static chapter14.project.api.Util.info;
+import static chapter14.project.api.Util.invalidChoice;
+import static chapter14.project.api.Util.invalidInput;
+import chapter14.project.api.VehicleController;
+import chapter14.project.entity.dinosaur.Dinosaur;
+import chapter14.project.entity.dinosaur.DinosaurSize;
+import chapter14.project.entity.dinosaur.DinosaurSpecies;
+import chapter14.project.entity.dinosaur.DinosaurType;
+import chapter14.project.entity.dinosaur.TerrestrialDinosaur;
+import chapter14.project.entity.employee.Employee;
+import chapter14.project.entity.employee.JobTitle;
+import chapter14.project.entity.enclosure.Enclosure;
+import chapter14.project.entity.enclosure.EnclosureType;
+import chapter14.project.entity.enclosure.SafetyLevel;
+import chapter14.project.entity.park.Park;
+import chapter14.project.entity.ticket.RegularTicket;
+import chapter14.project.entity.ticket.SeasonTicket;
+import chapter14.project.entity.ticket.Ticket;
+import chapter14.project.entity.ticket.TicketType;
+import chapter14.project.entity.ticket.Visitor;
+import chapter14.project.entity.vehicle.Car;
+import chapter14.project.entity.vehicle.Helicopter;
+import chapter14.project.entity.vehicle.Motorcycle;
+import chapter14.project.entity.vehicle.Truck;
+import chapter14.project.entity.vehicle.Vehicle;
+import chapter14.project.exception.AppException;
+import chapter14.project.service.DinosaurCareSystemService;
+import chapter14.project.service.DinosaurService;
+import chapter14.project.service.EmployeeService;
+import chapter14.project.service.EnclosureService;
+import chapter14.project.service.SpecialEventsService;
+import chapter14.project.service.TicketService;
+import chapter14.project.service.VehicleService;
 
 /**
  * Main application class for managing Mesozoic Eden Park. It handles the initialization of services,

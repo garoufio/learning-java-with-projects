@@ -1,5 +1,8 @@
 package chapter14.project.service;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import chapter14.project.App;
 import chapter14.project.entity.dinosaur.Dinosaur;
 import chapter14.project.entity.dinosaur.DinosaurSpecies;
@@ -9,9 +12,6 @@ import chapter14.project.entity.employee.JobTitle;
 import chapter14.project.entity.enclosure.Enclosure;
 import chapter14.project.entity.enclosure.EnclosureType;
 import chapter14.project.entity.enclosure.SafetyLevel;
-
-import java.util.HashSet;
-import java.util.Set;
 
 /**
  * The EnclosureService class provides methods to manage a collection of Enclosure objects. It allows adding,
@@ -122,11 +122,11 @@ public class EnclosureService {
   public Set<Enclosure> getEnclosure(SafetyLevel safetyLevel) {
     if (this.enclosures == null || this.enclosures.isEmpty() || safetyLevel == null) return Set.of();
     
-    Set<Enclosure> enclosures = new HashSet<>();
+    Set<Enclosure> foundEnclosures = new HashSet<>();
     for (Enclosure e : this.enclosures) {
-      if (e != null && e.getSafetyLevel() == safetyLevel) enclosures.add(e);
+      if (e != null && e.getSafetyLevel() == safetyLevel) foundEnclosures.add(e);
     }
-    return enclosures;
+    return foundEnclosures;
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -141,13 +141,13 @@ public class EnclosureService {
   public Set<Enclosure> getEnclosure(String name, boolean isDinosaur) {
     if (this.enclosures == null || this.enclosures.isEmpty() || name == null) return Set.of();
     
-    Set<Enclosure> enclosures = new HashSet<>();
+    Set<Enclosure> foundEnclosures = new HashSet<>();
     if (isDinosaur) {
       for (Enclosure e : this.enclosures) {
         if (e != null) {
           Set<Dinosaur> dinosaurs = e.getDinosaurs();
           for (Dinosaur d : dinosaurs) {
-            if (d != null && d.getName().equals(name)) enclosures.add(e);
+            if (d != null && d.getName().equals(name)) foundEnclosures.add(e);
           }
         }
       }
@@ -157,12 +157,12 @@ public class EnclosureService {
         if (e != null) {
           Set<Employee> employees = e.getEmployees();
           for (Employee empl : employees) {
-            if (empl != null && empl.getName().equals(name)) enclosures.add(e);
+            if (empl != null && empl.getName().equals(name)) foundEnclosures.add(e);
           }
         }
       }
     }
-    return enclosures;
+    return foundEnclosures;
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -176,13 +176,13 @@ public class EnclosureService {
   public Set<Enclosure> getEnclosure(Dinosaur dinosaur) {
     if (this.enclosures == null || this.enclosures.isEmpty() || dinosaur == null) return Set.of();
     
-    Set<Enclosure> enclosures = new HashSet<>();
+    Set<Enclosure> foundEnclosures = new HashSet<>();
     for (Enclosure e : this.enclosures) {
       if (e != null && e.getDinosaurs().contains(dinosaur)) {
-        enclosures.add(e);
+        foundEnclosures.add(e);
       }
     }
-    return enclosures;
+    return foundEnclosures;
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -196,16 +196,16 @@ public class EnclosureService {
   public Set<Enclosure> getEnclosure(DinosaurType dinosaurType) {
     if (this.enclosures == null || this.enclosures.isEmpty() || dinosaurType == null) return Set.of();
     
-    Set<Enclosure> enclosures = new HashSet<>();
+    Set<Enclosure> foundEnclosures = new HashSet<>();
     for (Enclosure e : this.enclosures) {
       if (e != null) {
         Set<Dinosaur> dinosaurs = e.getDinosaurs();
         for (Dinosaur d : dinosaurs) {
-          if (d != null && d.getType() == dinosaurType) enclosures.add(e);
+          if (d != null && d.getType() == dinosaurType) foundEnclosures.add(e);
         }
       }
     }
-    return enclosures;
+    return foundEnclosures;
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -219,16 +219,16 @@ public class EnclosureService {
   public Set<Enclosure> getEnclosure(DinosaurSpecies dinosaurSpecies) {
     if (this.enclosures == null || this.enclosures.isEmpty() || dinosaurSpecies == null) return Set.of();
     
-    Set<Enclosure> enclosures = new HashSet<>();
+    Set<Enclosure> foundEnclosures = new HashSet<>();
     for (Enclosure e : this.enclosures) {
       if (e != null) {
         Set<Dinosaur> dinosaurs = e.getDinosaurs();
         for (Dinosaur d : dinosaurs) {
-          if (d != null && d.getSpecies() == dinosaurSpecies) enclosures.add(e);
+          if (d != null && d.getSpecies() == dinosaurSpecies) foundEnclosures.add(e);
         }
       }
     }
-    return enclosures;
+    return foundEnclosures;
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -242,13 +242,13 @@ public class EnclosureService {
   public Set<Enclosure> getEnclosure(Employee employee) {
     if (this.enclosures == null || this.enclosures.isEmpty() || employee == null) return Set.of();
   
-    Set<Enclosure> enclosures = new HashSet<>();
+    Set<Enclosure> foundEnclosures = new HashSet<>();
     for (Enclosure e : this.enclosures) {
       if (e != null && e.getEmployees().contains(employee)) {
-        enclosures.add(e);
+        foundEnclosures.add(e);
       }
     }
-    return enclosures;
+    return foundEnclosures;
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -262,16 +262,16 @@ public class EnclosureService {
   public Set<Enclosure> getEnclosure(JobTitle jobTitle) {
     if (this.enclosures == null || this.enclosures.isEmpty() || jobTitle == null) return Set.of();
     
-    Set<Enclosure> enclosures = new HashSet<>();
+    Set<Enclosure> foundEnclosures = new HashSet<>();
     for (Enclosure e : this.enclosures) {
       if (e != null) {
         Set<Employee> employees = e.getEmployees();
         for (Employee empl : employees) {
-          if (empl != null && empl.getJobTitle() == jobTitle) enclosures.add(e);
+          if (empl != null && empl.getJobTitle() == jobTitle) foundEnclosures.add(e);
         }
       }
     }
-    return enclosures;
+    return foundEnclosures;
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -332,7 +332,7 @@ public class EnclosureService {
         employeeName == null
     ) return Set.of();
     
-    Set<Enclosure> enclosures = new HashSet<>();
+    Set<Enclosure> foundEnclosures = new HashSet<>();
     for (Enclosure e : this.enclosures) {
       if (e != null) {
         Set<Employee> employees = e.getEmployees();
@@ -340,11 +340,11 @@ public class EnclosureService {
           if (empl != null &&
               empl.getName().equals(employeeName) &&
               empl.getJobTitle() == jobTitle
-          ) enclosures.add(e);
+          ) foundEnclosures.add(e);
         }
       }
     }
-    return enclosures;
+    return foundEnclosures;
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -389,11 +389,7 @@ public class EnclosureService {
   public boolean removeDinosaurFromEnclosure(Enclosure enclosure, Dinosaur dinosaur) {
     if (this.enclosures == null || enclosure == null || dinosaur == null) return false;
     
-    // check if the enclosure exists
-    Enclosure e = getEnclosure(enclosure);
-    if (e == null) return false;
-    
-    return e.getDinosaurs().remove(dinosaur);
+    return enclosure.getDinosaurs().remove(dinosaur);
   }
   
   //-------------------------------------------------------------------------------------------------------------------
@@ -404,16 +400,12 @@ public class EnclosureService {
    * enclosure, true is returned.
    * @param enclosure the enclosure from which the employee will be removed.
    * @param employee the employee to be removed.
-   * @return true if the employee was successfully removed; false otherwise.oyee will be removed.
+   * @return true if the employee was successfully removed; false otherwise.
    */
   public boolean removeEmployeeFromEnclosure(Enclosure enclosure, Employee employee) {
     if (this.enclosures == null || enclosure == null || employee == null) return false;
     
-    // check if the enclosure exists
-    Enclosure e = getEnclosure(enclosure);
-    if (e == null) return false;
-    
-    return e.getEmployees().remove(employee);
+    return enclosure.getEmployees().remove(employee);
   }
   
   //-------------------------------------------------------------------------------------------------------------------
